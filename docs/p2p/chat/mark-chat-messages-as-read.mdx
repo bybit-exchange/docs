@@ -1,0 +1,97 @@
+---
+title: Mark Chat Messages as Read
+sidebar_label: Mark Chat Messages as Read
+sidebar_position: 7
+---
+
+Marks messages as read for the user associated with the API key. The server asynchronously marks the specified message and earlier eligible unread messages in the same session as read, updates the unread count, and sends read notifications.
+
+### HTTP Request
+POST `/v5/p2p/chat/message/read_v1`
+
+### Request Parameters
+| Parameter | Required | Type | Comments|
+|:----- |:-------|:-----|------ |
+|sessionId|**true** |string |Encrypted session ID from [Get Chat Session List](./get-chat-session-list.mdx) or [Get Session ID](./get-session-id.mdx). |
+|messageId|**true** |string |Inclusive cutoff message ID from [Get Chat Message List](./get-message-list.mdx). |
+
+### Response Parameters
+None
+
+### Request Example
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/p2p/chat/message/read_v1 HTTP/1.1
+Host: api-testnet.bybit.com
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1741832094881
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+
+{
+    "sessionId": "aes_encrypted_session_id",
+    "messageId": "3005881774"
+}
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+import hashlib
+import hmac
+import json
+import os
+import time
+from urllib.request import Request, urlopen
+
+api_key = os.environ["BYBIT_API_KEY"]
+api_secret = os.environ["BYBIT_API_SECRET"]
+body = json.dumps({
+    "sessionId": os.environ["P2P_CHAT_SESSION_ID"],
+    "messageId": os.environ["P2P_CHAT_MESSAGE_ID"],
+}, separators=(",", ":"))
+
+timestamp = str(int(time.time() * 1000))
+recv_window = "5000"
+payload = timestamp + api_key + recv_window + body
+signature = hmac.new(api_secret.encode(), payload.encode(), hashlib.sha256).hexdigest()
+
+request = Request(
+    "https://api-testnet.bybit.com/v5/p2p/chat/message/read_v1",
+    method="POST",
+    data=body.encode(),
+    headers={
+        "Content-Type": "application/json",
+        "X-BAPI-API-KEY": api_key,
+        "X-BAPI-TIMESTAMP": timestamp,
+        "X-BAPI-RECV-WINDOW": recv_window,
+        "X-BAPI-SIGN": signature,
+    },
+)
+with urlopen(request, timeout=10) as response:
+    print(json.load(response))
+```
+
+</TabItem>
+</Tabs>
+
+### Response Example
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "",
+    "result": {
+        "retCode": 0,
+        "retMsg": "",
+        "retExtInfo": {}
+    },
+    "retExtInfo": {},
+    "time": 1741832095000
+}
+```
