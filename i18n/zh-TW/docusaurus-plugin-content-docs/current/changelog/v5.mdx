@@ -4,6 +4,9 @@ title: V5
 
 import '/src/css/changelog.css';
 
+## 2026-12-01
+- 價差交易API下線
+
 ## 2026-11-26
 ### Websocket API
 - [行情](../v5/websocket/public/ticker) [更新]
@@ -734,8 +737,6 @@ import '/src/css/changelog.css';
 - [資產總覽](../v5/asset/balance/asset-overview) [更新]
     - 新增請求參數 `valuationCurrency` 和 `accountType`
     - 當 `accountType=Alpha` 時，`coinDetail` 下新增返回字段 `extMap`（含 `priceUpper`、`priceLower`、`equityUnit`）
-- [查詢價差最大下單數量](../v5/spread/trade/max-qty) [新增]
-    - 新增接口，根據交易對ID、方向及下單價格查詢下單可用餘額
 - [查詢期權資產信息](../v5/account/option-asset-info) [新增]
     - 新增接口，查詢帳戶下各幣種的期權資產盈虧信息，包含Delta、已實現/未實現盈虧及保證金數據
 - [查詢組合保證金信息](../v5/asset/portfolio-margin) [新增]
@@ -1174,8 +1175,6 @@ import '/src/css/changelog.css';
     - 新增 `feeCurrency` 以返回交易手續費貨幣
 - [訂單](../v5/websocket/private/order) [更新]
     - 添加新的響應字段`cumFeeDetail`以返回交易費用詳細信息替代`cumExecFee`和`feeCurrency`
-- [訂單](../v5/spread/websocket/private/order) [更新]
-    - 添加新的響應字段`cumFeeDetail`以返回交易費用詳細信息替代`cumExecFee`和`feeCurrency`
 
 ## 2025-09-16
 ### REST API
@@ -1247,9 +1246,6 @@ import '/src/css/changelog.css';
 - [查詢平台最近成交歷史](../v5/market/recent-trade) [更新]
     - 新增響應字段`seq`
 
-- [查詢最近公共成交](../v5/spread/market/recent-trade) [更新]
-    - 價差交易，新增響應字段`seq` 
-
 ## 2025-08-06
 ### REST API
 - [提幣](../v5/asset/withdraw) [更新]
@@ -1262,10 +1258,6 @@ import '/src/css/changelog.css';
 ### Websocket API
 - [平台成交](../v5/websocket/public/trade) [更新]
     - 新增字段 `seq`
-    - 期貨和現貨當一個撮合包超過1024條成交時, 會拆分成多個消息下發, 每條消息最多1024筆成交
-
-- [平台成交](../v5/spread/websocket/public/trade) [更新]
-    - 新增字段 `seq` (價差交易)
     - 期貨和現貨當一個撮合包超過1024條成交時, 會拆分成多個消息下發, 每條消息最多1024筆成交
 
 ## 2025-07-31
@@ -1346,16 +1338,8 @@ import '/src/css/changelog.css';
 
 ## 2025-06-26
 ### REST API
-- [查詢價差成交歷史](../v5/spread/trade/trade-history) [更新]
-    - 新增 `execFeeV2`字段, 表示現貨單腿的成交手續費
-    - 新增 `feeCurrency`字段, 表示各單腿成交時的手續費幣種
 - [個人成交](../v5/order/execution) [更新]
     - 新增 `execFeeV2`字段, 表示在價差交易的類型下, 對應的現貨單腿的成交手續費
-
-### Websocket API
-- [價差交易個人成交](../v5/spread/websocket/private/execution) [更新]
-    - 新增 `execFeeV2`字段, 表示現貨單腿的成交手續費
-    - 新增 `feeCurrency`字段, 表示各單腿成交時的手續費幣種
 
 ## 2025-06-24
 ### REST API
@@ -1421,20 +1405,11 @@ import '/src/css/changelog.css';
 - [保險池餘額](../v5/websocket/public/insurance-pool) [新增]
     - 新增保險池餘額推送
 
-## 2025-05-06
-### REST API
-- [價差交易限頻](../v5/rate-limit#spread-trading) [更新]
-    - 修改下改撤接口的頻率從100/分到20/秒
-    - 修改全部撤銷接口的頻率從100/分到5/秒
-
 ## 2025-04-24
 ### REST API
 - [交易日誌 (統一帳戶)](../v5/account/transaction-log) [更新]
     - 新增響應字段 `transSubType`, 用於標記移倉產生的流水
     - 修改默認查詢時間範圍, 從7天變成24小時
-- [查詢價差訂單歷史](../v5/spread/trade/order-history) [更新]
-    - 新增響應字段 `cxlRejReason`
-    - 移除冗余字段 `orderPrice`
 
 ## 2025-04-22
 ### REST API
@@ -1463,10 +1438,6 @@ import '/src/css/changelog.css';
     - `NFT`字段廢棄, 總是返回`[]`
 - [修改子帳戶的API Key設置](../v5/user/modify-sub-apikey) [更新]
     - `NFT`字段廢棄, 總是返回`[]`
-
-## 2025-04-14
-### REST API
-- [價差交易 Open API](../v5/spread/market/instrument) [新增]
 
 ## 2025-04-11
 ### REST API
