@@ -10,6 +10,8 @@ The API key must have one of the below permissions in order to call this endpoin
 * master API key: "Account Transfer", "Subaccount Transfer", "Withdrawal"
 :::
 
+Only standard subaccounts (`type=1`) whose master account UID is on the Bybit Pay allowlist can receive the Bybit Pay Orders permission. Bybit Pay endpoints continue to apply their existing eligibility checks.
+
 ### HTTP Request
 <APIEndpoint method="POST" url="/v5/user/create-sub-api" />
 
@@ -27,6 +29,7 @@ The API key must have one of the below permissions in order to call this endpoin
 |> Wallet |false |array |Wallet. `["AccountTransfer","SubMemberTransferList"]`<br/>_Note: Fund Custodial account is not supported_ |
 |> Exchange |false |array |Convert. `["ExchangeHistory"]` |
 |> Earn |false |array |Earn product. `["Earn"]` |
+|> FiatBitPay |false |array |Bybit Pay Orders permission. Set to `["FaitPayOrder"]` to grant it. The endpoint rejects requests containing `FaitPayOrder` unless `readOnly=1`. Both new and existing API keys require an explicit grant. |
 
 ### Response Parameters
 | Parameter | Type | Comments|
@@ -47,6 +50,7 @@ The API key must have one of the below permissions in order to call this endpoin
 |> BlockTrade |array |Not applicable to sub account, always `[]` |
 |> Affiliate |array |Not applicable to sub account, always `[]`|
 |> FiatP2P |array |Not applicable to sub account, always `[]`|
+|> FiatBitPay |array |Bybit Pay Orders permissions saved on the new API key. |
 |> FiatConvertBroker |array |Not applicable to sub account, always `[]`|
 |> NFT |array |**Deprecated**, always `[]`|
 |> CopyTrading |array |**Deprecated** always `[]`|

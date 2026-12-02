@@ -10,6 +10,8 @@ sidebar_position: 2
 * 母API key: "Account Transfer（資產帳戶劃轉）", "Subaccount Transfer（母子帳戶劃轉）", "Withdrawal（提幣）"
 :::
 
+只有母帳戶 UID 在 Bybit Pay 許可名單上的普通子帳戶（`type=1`）可以取得 Bybit Pay 訂單權限。Bybit Pay 接口仍會執行既有的資格檢查。
+
 ### HTTP 請求
 <APIEndpoint method="POST" url="/v5/user/create-sub-api" />
 
@@ -28,6 +30,7 @@ sidebar_position: 2
 |> Derivatives |false |array |["DerivativesTrade"]|
 |> Exchange |false |array |兌換. ["ExchangeHistory"] |
 |> Earn |false |array |理財產品的權限 ["Earn"]|
+|> FiatBitPay |false |array |Bybit Pay 訂單權限。設定為 `["FaitPayOrder"]` 以授予權限。若請求包含 `FaitPayOrder`，接口僅接受 `readOnly=1`。新建及既有的 API Key 均須主動授予此權限。 |
 
 ### 返回參數
 | 參數 | 類型 | 說明|
@@ -47,6 +50,7 @@ sidebar_position: 2
 |> Exchange |array |兌換的權限 |
 |> BlockTrade |array |子帳戶暫不支持，總是[]| 
 |> FiatP2P |array |子帳戶暫不支持，總是[]|
+|> FiatBitPay |array |新建 API Key 上已儲存的 Bybit Pay 訂單權限。 |
 |> FiatConvertBroker |array |子帳戶暫不支持，總是[]|
 |> Affiliate |array |子帳戶暫不支持，總是[]|
 |> NFT |array |**廢棄**, 總是[]|
