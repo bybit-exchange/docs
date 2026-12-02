@@ -4,6 +4,20 @@ title: V5
 
 import '/src/css/changelog.css';
 
+## 2026-12-03
+### REST API
+- [新建子帳戶的 API Key](../v5/user/create-subuid-apikey) [更新]
+    - 建立 API Key 時，可設定 `permissions.FiatBitPay=["FaitPayOrder"]` 和 `readOnly=1` 以授予 Bybit Pay 訂單權限。僅適用於母帳戶 UID 在 Bybit Pay 許可名單內的普通子帳戶（`type=1`）。
+- [修改子帳戶的 API Key 設置](../v5/user/modify-sub-apikey) [更新]
+    - 符合資格的子帳戶唯讀 API Key 可將 `permissions.FiatBitPay` 設為 `["FaitPayOrder"]` 以授予權限，或設為 `[]` 以撤銷權限。請設定 `readOnly=1`，並一併傳入要保留的其他權限。
+- [查詢 API Key 相關信息](../v5/user/apikey-info) [更新]
+    - 用於驗證請求的 API Key 擁有此權限時，`permissions.FiatBitPay` 返回 `["FaitPayOrder"]`。
+- [查詢子帳戶的所有 API Key 信息](../v5/user/list-sub-apikeys) [更新]
+    - 子帳戶的 API Key 擁有此權限時，其 `permissions.FiatBitPay` 返回 `["FaitPayOrder"]`。從未授予或已撤銷時，此欄位為 `[]` 或省略。
+- [查詢歷史訂單](../v5/order/order-list) [更新]
+    - 省略 `orderStatus` 時，結果會排除 `Cancelled`、`Deactivated` 和 `Rejected` 訂單。須明確指定這些狀態，才可查詢過去 24 小時內的相關訂單。
+    - 多個狀態以逗號分隔，例如 `Filled,Cancelled`。只要包含上述三種狀態中的任一種，所有指定狀態合計最多返回最近的 10,000 筆訂單。
+
 ## 2026-12-01
 - 價差交易API下線
 

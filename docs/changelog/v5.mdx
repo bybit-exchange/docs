@@ -4,6 +4,20 @@ title: V5
 
 import '/src/css/changelog.css';
 
+## 2026-12-03
+### REST API
+- [Create Sub UID API Key](../v5/user/create-subuid-apikey) [UPDATE]
+    - Grant Bybit Pay Orders permission at creation with `permissions.FiatBitPay=["FaitPayOrder"]` and `readOnly=1`. This applies to standard subaccounts (`type=1`) whose master account UID is on the Bybit Pay allowlist.
+- [Modify Sub API Key](../v5/user/modify-sub-apikey) [UPDATE]
+    - For eligible read-only subaccount keys, set `permissions.FiatBitPay` to `["FaitPayOrder"]` to grant or `[]` to revoke. Set `readOnly=1` and include any other permissions you want to retain.
+- [Get API Key Information](../v5/user/apikey-info) [UPDATE]
+    - Returns `["FaitPayOrder"]` in `permissions.FiatBitPay` when the API key used to authenticate the request has the permission.
+- [Get Sub Account All API Keys](../v5/user/list-sub-apikeys) [UPDATE]
+    - For each subaccount key, `permissions.FiatBitPay` returns `["FaitPayOrder"]` when granted. The field is `[]` or omitted when the permission has never been granted or has been revoked.
+- [Get Order History](../v5/order/order-list) [UPDATE]
+    - Omitting `orderStatus` now excludes `Cancelled`, `Deactivated`, and `Rejected` orders. These orders are available only for the past 24 hours when their statuses are explicitly requested.
+    - Pass multiple statuses as a comma-separated string, such as `Filled,Cancelled`. If any of those three statuses is included, the entire result set is limited to the most recent 10,000 orders across all requested statuses.
+
 ## 2026-12-01
 - Suspension of Spread Trading API
 
