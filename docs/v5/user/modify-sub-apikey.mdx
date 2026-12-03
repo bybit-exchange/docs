@@ -12,6 +12,8 @@ The API key must have one of the below permissions in order to call this endpoin
 * master API Key: "Account Transfer", "Sub Member Transfer", "Withdrawal"
 :::
 
+Bybit Pay Orders permissions can be granted or revoked only for standard subaccounts (`type=1`) whose master account UID is on the Bybit Pay allowlist.
+
 ### HTTP Request
 <APIEndpoint method="POST" url="/v5/user/update-sub-api" />
 
@@ -21,7 +23,7 @@ The API key must have one of the below permissions in order to call this endpoin
 |apikey |false |string |Sub account api key <ul><li>You must pass this param when you use master account manage sub account api key settings</li><li>If you use corresponding sub uid api key call this endpoint, `apikey` param cannot be passed, otherwise throwing an error</li></ul> |
 |readOnly |false |integer |`0` (default): Read and Write. `1`: Read only |
 |ips |false |string |Set the IP bind. example: `"192.168.0.1,192.168.0.2"`<b>note:</b><ul><li>don't pass ips or pass with `"*"` means no bind</li><li>No ip bound api key will be <b>invalid after 90 days</b></li><li>api key will be invalid after <b>7 days</b> once the account password is changed</li></ul>|
-|permissions |false |Object |Tick the types of permission. Don't send this param if you don't want to change the permission|
+|permissions |false |Object |Send this parameter when updating permissions. Include the other permissions you want to retain. |
 |> ContractTrade |false |array |Contract Trade. `["Order","Position"]` |
 |> Spot |false |array |Spot Trade. `["SpotTrade"]` |
 |> Wallet |false |array |Wallet. `["AccountTransfer", "SubMemberTransferList"]`<br/>_Note: fund custodial account is not supported_|
@@ -29,6 +31,7 @@ The API key must have one of the below permissions in order to call this endpoin
 |> Derivatives |false |array |`["DerivativesTrade"]`|
 |> Exchange |false |array |Convert. `["ExchangeHistory"]` |
 |> Earn |false |array |Earn product. `["Earn"]` |
+|> FiatBitPay |false |array |Bybit Pay Orders permission. Set `readOnly=1` and pass `["FaitPayOrder"]` to grant or `[]` to revoke. The endpoint rejects requests containing `FaitPayOrder` unless `readOnly=1`. |
 
 ### Response Parameters
 | Parameter | Type | Comments|
@@ -49,12 +52,15 @@ The API key must have one of the below permissions in order to call this endpoin
 |> BlockTrade |array |Not applicable to sub account, always `[]`|
 |> Affiliate |array |Not applicable to sub account, always `[]`|
 |> FiatP2P |array |Not applicable to sub account, always `[]`|
+|> FiatBitPay |array |Bybit Pay Orders permission saved on the updated API key. After revocation, this field is `[]` or omitted. |
 |> FiatConvertBroker |array |Not applicable to sub account, always `[]`|
 |> NFT |array |**Deprecated**, always `[]`|
 |> CopyTrading |array |**Deprecated**, always `[]`|
 |ips |array |IP bound|
 
 ### Request Example
+
+This example uses a master account API key to revoke Bybit Pay Orders from the subaccount key identified by `apikey` and retain its Spot permission.
 
 <Tabs groupId="programming-languages">
 <TabItem value="http" label="HTTP">
@@ -69,22 +75,12 @@ X-BAPI-RECV-WINDOW: 5000
 Content-Type: application/json
 
 {
-    "readOnly": 0,
-    "ips": "*",
+    "apikey": "xxxxxx",
+    "readOnly": 1,
     "permissions": {
-            "ContractTrade": [],
-            "Spot": [
-                "SpotTrade"
-            ],
-            "Wallet": [
-                "AccountTransfer"
-            ],
-            "Options": [],
-            "CopyTrading": [],
-            "BlockTrade": [],
-            "Exchange": [],
-            "NFT": []
-        }
+        "Spot": ["SpotTrade"],
+        "FiatBitPay": []
+    }
 }
 ```
 
@@ -99,23 +95,12 @@ session = HTTP(
     api_secret="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
 )
 print(session.modify_sub_api_key(
-    readOnly=0,
-    ips="*",
+    apikey="xxxxxx",
+    readOnly=1,
     permissions={
-            "ContractTrade": [],
-            "Spot": [
-                "SpotTrade"
-            ],
-            "Wallet": [
-                "AccountTransfer"
-            ],
-            "Options": [],
-            "Derivatives": [],
-            "CopyTrading": [],
-            "BlockTrade": [],
-            "Exchange": [],
-            "NFT": []
-        }
+        "Spot": ["SpotTrade"],
+        "FiatBitPay": [],
+    },
 ))
 ```
 
@@ -134,18 +119,11 @@ const client = new RestClientV5({
 
 client
   .updateSubApiKey({
-    readOnly: 0,
-    ips: ['*'],
+    apikey: 'xxxxxx',
+    readOnly: 1,
     permissions: {
-      ContractTrade: [],
       Spot: ['SpotTrade'],
-      Wallet: ['AccountTransfer'],
-      Options: [],
-      Derivatives: [],
-      CopyTrading: [],
-      BlockTrade: [],
-      Exchange: [],
-      NFT: [],
+      FiatBitPay: [],
     },
   })
   .then((response) => {
@@ -167,23 +145,22 @@ client
     "retMsg": "",
     "result": {
         "id": "16651472",
-        "note": "testxxx",
+        "note": "Updated Bybit Pay Orders key",
         "apiKey": "xxxxxx",
-        "readOnly": 0,
+        "readOnly": 1,
         "secret": "",
         "permissions": {
             "ContractTrade": [],
             "Spot": [
                 "SpotTrade"
             ],
-            "Wallet": [
-                "AccountTransfer"
-            ],
+            "Wallet": [],
             "Options": [],
             "Derivatives": [],
             "CopyTrading": [],
             "BlockTrade": [],
             "Exchange": [],
+            "FiatBitPay": [],
             "NFT": []
         },
         "ips": [

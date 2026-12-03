@@ -8,8 +8,8 @@ Query order history. As order creation/cancellation is **asynchronous**, the dat
 real-time order information, you could query this [endpoint](open-order#) or rely on the [websocket stream](../websocket/private/order) (recommended).
 
 :::tip rule
-* The orders in the **last 7 days**:<br/>support querying all [closed status](../enum#orderstatus) except "Cancelled", "Rejected", "Deactivated" status
-* The orders in the **last 24 hours**:<br/>the orders with "Cancelled" (fully cancelled order), "Rejected", "Deactivated" can be query
+* Starting **December 3, 2026**, omitting `orderStatus` excludes `Cancelled`, `Rejected`, and `Deactivated` orders from the results.
+* If `orderStatus` includes `Cancelled`, `Rejected`, or `Deactivated`, orders with those statuses are available only for the **past 24 hours**. The result set is limited to the **most recent 10,000 orders** across all requested statuses.
 * The orders **beyond 7 days**: <br/>supports querying orders which have fills only, i.e., fully filled, partial filled but cancelled orders
 :::
 
@@ -26,7 +26,7 @@ real-time order information, you could query this [endpoint](open-order#) or rel
 |orderId |false |string |Order ID |
 |orderLinkId |false |string |User customised order ID |
 |orderFilter |false |string |`Order`: active order<br/>`StopOrder`: conditional order for Futures and Spot<br/>`tpslOrder`: spot TP/SL order<br/>`OcoOrder`: spot OCO orders<br/>`BidirectionalTpslOrder`: Spot bidirectional TPSL order <ul><li>all kinds of orders are returned by default</li></ul>|
-|[orderStatus](../enum#orderstatus) |false |string |Order status|
+|[orderStatus](../enum#orderstatus) |false |string |Pass one status or multiple comma-separated statuses, such as `Filled,Cancelled`. If the filter includes any of `Cancelled`, `Deactivated`, or `Rejected`, the entire result set is limited to the **most recent 10,000 orders** across all requested statuses. Orders with those three statuses are available only for the **past 24 hours**. |
 |startTime |false |integer |The start timestamp (ms)<ul><li>startTime and endTime are not passed, return 7 days by default</li><li>Only startTime is passed, return range between startTime and startTime+7 days</li><li>Only endTime is passed, return range between endTime-7 days and endTime</li><li>If both are passed, the rule is endTime - startTime <= 7 days</li></ul>|
 |endTime |false |integer |The end timestamp (ms)|
 |limit |false |integer |Limit for data size per page. [`1`, `50`]. Default: `20`|
@@ -101,7 +101,7 @@ real-time order information, you could query this [endpoint](open-order#) or rel
 <TabItem value="http" label="HTTP">
 
 ```http
-GET /v5/order/history?category=linear&limit=1 HTTP/1.1
+GET /v5/order/history?category=linear&orderStatus=Cancelled&limit=1 HTTP/1.1
 Host: api-testnet.bybit.com
 X-BAPI-SIGN: XXXXX
 X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
@@ -121,6 +121,7 @@ session = HTTP(
 )
 print(session.get_order_history(
     category="linear",
+    orderStatus="Cancelled",
     limit=1,
 ))
 ```
@@ -135,7 +136,11 @@ import com.bybit.api.client.domain.*;
 import com.bybit.api.client.domain.trade.*;
 import com.bybit.api.client.service.BybitApiClientFactory;
 var client = BybitApiClientFactory.newInstance("YOUR_API_KEY", "YOUR_API_SECRET", BybitApiConfig.TESTNET_DOMAIN).newTradeRestClient();
-var orderHistory = TradeOrderRequest.builder().category(CategoryType.LINEAR).limit(10).build();
+var orderHistory = TradeOrderRequest.builder()
+    .category(CategoryType.LINEAR)
+    .orderStatus(OrderStatus.CANCELLED)
+    .limit(1)
+    .build();
 System.out.println(client.getOrderHistory(orderHistory));
 ```
 
@@ -154,6 +159,7 @@ const client = new RestClientV5({
 client
     .getHistoricOrders({
         category: 'linear',
+        orderStatus: 'Cancelled',
         limit: 1,
     })
     .then((response) => {
