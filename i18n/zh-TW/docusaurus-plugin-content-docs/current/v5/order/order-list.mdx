@@ -7,8 +7,8 @@ sidebar_position: 6
 獲取歷史訂單紀錄. 由於訂單創建/撤銷是**異步**的, 該接口返回數據可能會有延遲. 若您想實時獲取訂單信息, 您可以查詢該[接口](open-order#)或者通過websocket推送(推薦)
 
 :::tip
-* **7天內的訂單**: <br/>支持查詢**除了**"Cancelled"(完全取消), "Rejected", "Deactivated"以外的[終態訂單](../enum#orderstatus)
 * 自 **2026 年 12 月 3 日**起，省略 `orderStatus` 時，結果會排除 `Cancelled`、`Rejected` 和 `Deactivated` 訂單。
+* 若 `orderStatus` 包含 `Cancelled`、`Rejected` 或 `Deactivated` 任一狀態，這三種狀態的訂單僅可查詢**過去 24 小時**的紀錄。所有指定狀態合計最多返回**最近的 10,000 筆訂單**。
 * **7天外的訂單**: 所有账户都只能查詢到有過成交的訂單, 即完全成交, 部分成交但最終取消的訂單
 :::
 

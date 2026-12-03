@@ -8,8 +8,8 @@ Query order history. As order creation/cancellation is **asynchronous**, the dat
 real-time order information, you could query this [endpoint](open-order#) or rely on the [websocket stream](../websocket/private/order) (recommended).
 
 :::tip rule
-* The orders in the **last 7 days**:<br/>support querying all [closed status](../enum#orderstatus) except "Cancelled", "Rejected", "Deactivated" status
 * Starting **December 3, 2026**, omitting `orderStatus` excludes `Cancelled`, `Rejected`, and `Deactivated` orders from the results.
+* If `orderStatus` includes `Cancelled`, `Rejected`, or `Deactivated`, orders with those statuses are available only for the **past 24 hours**. The result set is limited to the **most recent 10,000 orders** across all requested statuses.
 * The orders **beyond 7 days**: <br/>supports querying orders which have fills only, i.e., fully filled, partial filled but cancelled orders
 :::
 
