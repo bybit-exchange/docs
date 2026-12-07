@@ -4,7 +4,7 @@ sidebar_label: Chat Message WebSocket
 sidebar_position: 8
 ---
 
-Use the private chat stream to receive P2P chat messages for the user associated with your API key.
+Use the private chat stream to receive P2P chat messages.
 
 | Environment | WebSocket URL |
 | --- | --- |
@@ -15,7 +15,7 @@ See [WebSocket Connect](../../v5/ws/connect) for more about the private connecti
 
 ### `p2p_chat_open_api` topic
 
-Subscribe once to receive messages across the authenticated user's chat sessions. Pass only the topic name in `args`. Each update contains one message and identifies the chat session it belongs to.
+A single subscription covers the authenticated user's chat sessions. Each update contains one message and its encrypted session ID.
 
 ```json
 {"op": "subscribe", "args": ["p2p_chat_open_api"]}
@@ -26,25 +26,22 @@ Subscribe once to receive messages across the authenticated user's chat sessions
 | `topic` | string | Always `p2p_chat_open_api` for this stream. |
 | `ts` | integer | Time when the server packaged the update, in Unix milliseconds. |
 | `data` | object | One chat message, corresponding to an entry in `result.messages` from [Get Chat Message List](./get-message-list#response-parameters). |
-| `data.message` | string | JSON-encoded message body. For a text message (`contentType` is `str`), decode this string and read its `content` field. |
-| `data.sessionId` | string | Encrypted ID of the session the message belongs to. |
 
-This Testnet push delivered a text message. The excerpt shows only the `content` field inside the encoded message body.
+Example text message from Testnet.
 
-```jsonc
+```json
 {
     "ts": 1796651692906,
     "topic": "p2p_chat_open_api",
     "data": {
+        "sendUserNickName": "<sender nickname>",
         "id": 3005913527,
         "contentType": "str",
-        "message": "{\"content\":\"P2P WebSocket documentation test. No action needed.\"}",
-        // <other fields>
-        "createDate": 1796651692766
+        "message": "{\"content\":\"P2P WebSocket documentation test. No action needed.\",\"msgType\":301,\"fileName\":\"\",\"duration\":\"\",\"voiceStatus\":\"\"}",
+        "createDate": 1796651692766,
+        "sessionId": "<encrypted session ID>"
     }
 }
 ```
 
-The WebSocket push carried `data.id` and `data.createDate` as JSON integers. REST history returned the same values as decimal strings. To [mark messages as read](./mark-chat-messages-as-read), pass `data.sessionId` as `sessionId` and convert `data.id` to a decimal string for `messageId`, preserving integer precision.
-
-After reconnecting, use [Get Chat Message List](./get-message-list) (`POST /v5/p2p/chat/message/listpage_v1`) to retrieve missed messages for a session. Start with `lastId=0` to fetch the latest messages. Each page contains at most 30 messages. To fetch older messages, pass the last message ID from the current page as `lastId`.
+After reconnecting, use `data.sessionId` to [retrieve missed messages](./get-message-list). To [mark messages as read](./mark-chat-messages-as-read), pass the same session ID and send `data.id` as a decimal string in `messageId`.
