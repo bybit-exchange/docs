@@ -1,0 +1,50 @@
+---
+title: P2P Chat Message WebSocket
+sidebar_label: Chat Message WebSocket
+sidebar_position: 8
+---
+
+Use the private chat stream to receive P2P chat messages for the user associated with your API key.
+
+| Environment | WebSocket URL |
+| --- | --- |
+| Testnet | `wss://stream-testnet.bybit.com/v5/private` |
+| Mainnet | `wss://stream.bybit.com/v5/private` |
+
+See [WebSocket Connect](../../v5/ws/connect) for more about the private connection.
+
+### `p2p_chat_open_api` topic
+
+Subscribe once to receive messages across the authenticated user's chat sessions. Pass only the topic name in `args`. Each update contains one message and identifies the chat session it belongs to.
+
+```json
+{"op": "subscribe", "args": ["p2p_chat_open_api"]}
+```
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `topic` | string | Always `p2p_chat_open_api` for this stream. |
+| `ts` | integer | Time when the server packaged the update, in Unix milliseconds. |
+| `data` | object | One chat message, corresponding to an entry in `result.messages` from [Get Chat Message List](./get-message-list#response-parameters). |
+| `data.message` | string | JSON-encoded message body. For a text message (`contentType` is `str`), decode this string and read its `content` field. |
+| `data.sessionId` | string | Encrypted ID of the session the message belongs to. |
+
+This Testnet push delivered a text message. The excerpt shows only the `content` field inside the encoded message body.
+
+```jsonc
+{
+    "ts": 1796651692906,
+    "topic": "p2p_chat_open_api",
+    "data": {
+        "id": 3005913527,
+        "contentType": "str",
+        "message": "{\"content\":\"P2P WebSocket documentation test. No action needed.\"}",
+        // <other fields>
+        "createDate": 1796651692766
+    }
+}
+```
+
+The WebSocket push carried `data.id` and `data.createDate` as JSON integers. REST history returned the same values as decimal strings. To [mark messages as read](./mark-chat-messages-as-read), pass `data.sessionId` as `sessionId` and convert `data.id` to a decimal string for `messageId`, preserving integer precision.
+
+After reconnecting, use [Get Chat Message List](./get-message-list) (`POST /v5/p2p/chat/message/listpage_v1`) to retrieve missed messages for a session. Start with `lastId=0` to fetch the latest messages. Each page contains at most 30 messages. To fetch older messages, pass the last message ID from the current page as `lastId`.
