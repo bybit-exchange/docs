@@ -32,7 +32,7 @@ None
 |> Exchange |array |Permission of convert `ExchangeHistory` |
 |> Earn |array |Permission of earn product `Earn` |
 |> FiatP2P |array |Permission of P2P `FiatP2POrder`, `Advertising`. Not applicable to subaccount, always `[]`|
-|> FiatBitPay |array |Permission of Bybit Pay `FaitPayOrder`. Not applicable to subaccount, always `[]`|
+|> FiatBitPay |array |Bybit Pay Orders permission on the API key used to authenticate the request. Returns `["FaitPayOrder"]` when the key has this permission. |
 |> FiatConvertBroker |array |Permission of fiat convert `FiatConvertBrokerOrder`. Not applicable to subaccount, always `[]`|
 |> BitCard |array |Bybit card permission, `BitCard`. Not applicable to subaccount|
 |> ByXPost |array |Community post permission, `ByXPost`. Not applicable to subaccount|
@@ -40,6 +40,7 @@ None
 |> BlockTrade |array |Permission of blocktrade. Not applicable to subaccount, always `[]`|
 |> NFT |array |**Deprecated**, always `[]` |
 |> CopyTrading |array |**Deprecated**, always `[]` |
+|> Compliance |array |Compliance permission, `ComplianceAppeal`, for querying TM Onchain appeal status and submitting related materials. Available only to Bybit global master accounts with read-write API keys (`readOnly=0`). This permission is not granted by default, including for existing keys; returns `[]` when not granted. |
 |ips |array |IP bound|
 |type |integer |The type of api key. `1`: personal, `2`: connected to the third-party app |
 |deadlineDay |integer |The remaining valid days of api key. Only for those api key with no IP bound or the password has been changed |
@@ -170,6 +171,9 @@ client
             ],
             "ByXPost": [
                 "ByXPost"
+            ],
+            "Compliance": [
+                "ComplianceAppeal"
             ]
         },
         "ips": [

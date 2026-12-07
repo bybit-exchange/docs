@@ -4,7 +4,7 @@ title: V5
 
 import '/src/css/changelog.css';
 
-## 2026-10-30
+## 2026-12-07
 ### REST API
 - [TM-Onchain 工單](../v5/tm-onchain/appeal-list) [新增]
     - 上線 TM-Onchain 母子帳戶合規工單 OpenAPI（面向 Broker，Global 站點）。REST 接口涵蓋：獲取工單列表 / 詳情、提交工單。
@@ -14,6 +14,104 @@ import '/src/css/changelog.css';
 ### Websocket API
 - [WebSocket 工單狀態推送](../v5/tm-onchain/ws-appeal) [新增]
     - 新增私有 topic `fiat.compliance.appeal`，工單狀態變更時推送給 Broker 母帳戶。
+## 2026-12-03
+### REST API
+- [新建子帳戶的 API Key](../v5/user/create-subuid-apikey) [更新]
+    - 建立 API Key 時，可設定 `permissions.FiatBitPay=["FaitPayOrder"]` 和 `readOnly=1` 以授予 Bybit Pay 訂單權限。僅適用於母帳戶 UID 在 Bybit Pay 許可名單內的普通子帳戶（`type=1`）。
+- [修改子帳戶的 API Key 設置](../v5/user/modify-sub-apikey) [更新]
+    - 符合資格的子帳戶唯讀 API Key 可將 `permissions.FiatBitPay` 設為 `["FaitPayOrder"]` 以授予權限，或設為 `[]` 以撤銷權限。請設定 `readOnly=1`，並一併傳入要保留的其他權限。
+- [查詢 API Key 相關信息](../v5/user/apikey-info) [更新]
+    - 用於驗證請求的 API Key 擁有此權限時，`permissions.FiatBitPay` 返回 `["FaitPayOrder"]`。
+- [查詢子帳戶的所有 API Key 信息](../v5/user/list-sub-apikeys) [更新]
+    - 子帳戶的 API Key 擁有此權限時，其 `permissions.FiatBitPay` 返回 `["FaitPayOrder"]`。從未授予或已撤銷時，此欄位為 `[]` 或省略。
+- [查詢歷史訂單](../v5/order/order-list) [更新]
+    - 省略 `orderStatus` 時，結果會排除 `Cancelled`、`Deactivated` 和 `Rejected` 訂單。須明確指定這些狀態，才可查詢過去 24 小時內的相關訂單。
+    - 多個狀態以逗號分隔，例如 `Filled,Cancelled`。只要包含上述三種狀態中的任一種，所有指定狀態合計最多返回最近的 10,000 筆訂單。
+
+## 2026-12-01
+- 價差交易API下線
+
+## 2026-11-26
+### Websocket API
+- [行情](../v5/websocket/public/ticker) [更新]
+    - 期權推送頻率從 100ms 更新為了 300ms
+
+## 2026-11-23
+### REST API
+- [移倉](../v5/position/move-position) [更新]
+    - 新增可選入參 `reduceOnly`
+
+- [查詢移倉歷史](../v5/position/move-position-history) [更新]
+    - 新增響應參數 `reduceOnly`
+
+## 2026-11-20
+### REST API
+- [查詢卡片列表](../v5/bybit-card/card-list) [新增]
+    - 新增接口用於查詢用戶的Bybit cards
+
+- [查詢卡片限額](../v5/bybit-card/card-limit) [新增]
+    - 新增接口用於查詢用戶Bybit cards的限額數據
+
+## 2026-11-17
+### REST API
+- [查詢機構連線限制](../v5/institution/connection-limit) [新增]
+    - 新增 `GET /v5/ins/connection-limit`，支援查詢各專用端點的 JSON 與 SBE 連線限制及目前使用量。
+
+## 2026-11-09
+### REST API
+- [設定現貨自動還款模式](../v5/spot-margin-uta/set-auto-repay-mode) [更新]
+    - 未指定 `currency` 且啟用 `autoRepayMode` 時，此設定改為全域開關，亦適用於設定儲存後新增的可借貸幣種。單幣種設定方式維持不變。
+- [查詢交易自動還款開關](../v5/spot-margin-uta/get-trade-auto-repay) [新增]
+    - 新增 `GET /v5/spot-margin-trade/get-trade-auto-repay`，支援查詢統一帳戶的交易自動還款開關。
+- [設定交易自動還款開關](../v5/spot-margin-uta/set-trade-auto-repay) [新增]
+    - 新增 `POST /v5/spot-margin-trade/set-trade-auto-repay`，支援更新統一帳戶的交易自動還款開關。
+
+## 2026-11-05
+### REST API
+- [查詢策略列表](../v5/strategy/strategy-list) [更新]
+    - `beginTimeE0` 與 `endTimeE0` 之間的查詢時間範圍限制為一年。
+- [查詢策略訂單列表](../v5/strategy/order-list) [更新]
+    - `beginTimeE0` 與 `endTimeE0` 之間的查詢時間範圍限制為一年。
+
+## 2026-11-04
+### REST API
+- [查詢充值紀錄 (鏈上)](../v5/asset/deposit/deposit-record) [更新]
+    - 新增響應字段 `requestId`。
+- [查詢子帳號的充值紀錄 (鏈上)](../v5/asset/deposit/sub-deposit-record) [更新]
+    - 新增響應字段 `requestId`。
+
+## 2026-11-03
+### REST API
+- [查詢 API Key 相關信息](../v5/user/apikey-info) [更新]
+    - 新增 `Compliance` 權限類別。授予後返回 `ComplianceAppeal`，可用於查詢 TM Onchain 申訴狀態及提交相關材料。
+- [修改母帳戶的 API Key 設置](../v5/user/modify-master-apikey) [更新]
+    - 支援透過 `Compliance` 類別授予或撤銷 `ComplianceAppeal` 權限，僅適用於 Bybit global 母帳戶的可讀可寫 API Key。
+- [提交報價](../v5/event/trade/submit-quote) [更新]
+    - 新增可選請求參數 `cancelAfterMs`，用於自動撤銷 Event Contract 報價。`0` 使用 `quoteMaxValidMs`；非零值不得超過 `quoteMaxValidMs`。
+- [撤銷全部報價](../v5/event/trade/cancel-all) [新增]
+    - 新增 `POST /v5/event/cancel-all`，支援撤銷指定交易對的全部有效 Event Contract 報價。
+- [JSON行情](../v5/sbe/sbe-basic-info#行情連接限制) [更新]
+    - 東京專屬域名有額外的連接數限制
+
+## 2026-10-29
+### REST API
+- [查詢固定利率借款罰息](../v5/spot-margin-uta/fixedborrow-interest-accrued) [新增]
+    - 新增接口 `GET /v5/spot-margin-trade/fixedborrow-interest-accrued`，支援查詢固定利率借款罰息紀錄。
+- [取消固定利率借款訂單](../v5/spot-margin-uta/fixedborrow-order-cancel) [新增]
+    - 新增接口 `POST /v5/spot-margin-trade/fixedborrow-order-cancel`，支援申請取消符合條件的固定利率借款訂單。
+- [查詢公司行動](../v5/market/corporate-action) [新增]
+    - 新增接口 `GET /v5/market/corporate-action`，支援查詢目前的公司行動，包括拆股、合股及股息。
+
+## 2026-10-20
+### REST API
+- [查詢邀請返佣紀錄](../v5/referral/referral-commission-records) [新增]
+    - 新增接口 `POST /v5/referral/commission/records`，支援查詢邀請返佣紀錄。
+- [查詢邀請活動獎勵](../v5/referral/referral-campaign-rewards) [新增]
+    - 新增接口 `POST /v5/referral/campaign/rewards`，支援查詢邀請規則與活動任務獎勵。
+- [查詢邀請使用者身分資料](../v5/referral/referral-user-identity-profile) [新增]
+    - 新增接口 `POST /v5/referral/user/identity-profile`，支援查詢已驗證使用者的邀請身分與可用返佣資訊。
+- [查詢邀請使用者紀錄](../v5/referral/referral-user-invitations) [新增]
+    - 新增接口 `POST /v5/referral/user/invitations`，支援查詢已驗證使用者的邀請紀錄。
 
 ## 2026-10-14
 ### REST API
@@ -663,8 +761,6 @@ import '/src/css/changelog.css';
 - [資產總覽](../v5/asset/balance/asset-overview) [更新]
     - 新增請求參數 `valuationCurrency` 和 `accountType`
     - 當 `accountType=Alpha` 時，`coinDetail` 下新增返回字段 `extMap`（含 `priceUpper`、`priceLower`、`equityUnit`）
-- [查詢價差最大下單數量](../v5/spread/trade/max-qty) [新增]
-    - 新增接口，根據交易對ID、方向及下單價格查詢下單可用餘額
 - [查詢期權資產信息](../v5/account/option-asset-info) [新增]
     - 新增接口，查詢帳戶下各幣種的期權資產盈虧信息，包含Delta、已實現/未實現盈虧及保證金數據
 - [查詢組合保證金信息](../v5/asset/portfolio-margin) [新增]
@@ -1103,8 +1199,6 @@ import '/src/css/changelog.css';
     - 新增 `feeCurrency` 以返回交易手續費貨幣
 - [訂單](../v5/websocket/private/order) [更新]
     - 添加新的響應字段`cumFeeDetail`以返回交易費用詳細信息替代`cumExecFee`和`feeCurrency`
-- [訂單](../v5/spread/websocket/private/order) [更新]
-    - 添加新的響應字段`cumFeeDetail`以返回交易費用詳細信息替代`cumExecFee`和`feeCurrency`
 
 ## 2025-09-16
 ### REST API
@@ -1176,9 +1270,6 @@ import '/src/css/changelog.css';
 - [查詢平台最近成交歷史](../v5/market/recent-trade) [更新]
     - 新增響應字段`seq`
 
-- [查詢最近公共成交](../v5/spread/market/recent-trade) [更新]
-    - 價差交易，新增響應字段`seq` 
-
 ## 2025-08-06
 ### REST API
 - [提幣](../v5/asset/withdraw) [更新]
@@ -1191,10 +1282,6 @@ import '/src/css/changelog.css';
 ### Websocket API
 - [平台成交](../v5/websocket/public/trade) [更新]
     - 新增字段 `seq`
-    - 期貨和現貨當一個撮合包超過1024條成交時, 會拆分成多個消息下發, 每條消息最多1024筆成交
-
-- [平台成交](../v5/spread/websocket/public/trade) [更新]
-    - 新增字段 `seq` (價差交易)
     - 期貨和現貨當一個撮合包超過1024條成交時, 會拆分成多個消息下發, 每條消息最多1024筆成交
 
 ## 2025-07-31
@@ -1275,16 +1362,8 @@ import '/src/css/changelog.css';
 
 ## 2025-06-26
 ### REST API
-- [查詢價差成交歷史](../v5/spread/trade/trade-history) [更新]
-    - 新增 `execFeeV2`字段, 表示現貨單腿的成交手續費
-    - 新增 `feeCurrency`字段, 表示各單腿成交時的手續費幣種
 - [個人成交](../v5/order/execution) [更新]
     - 新增 `execFeeV2`字段, 表示在價差交易的類型下, 對應的現貨單腿的成交手續費
-
-### Websocket API
-- [價差交易個人成交](../v5/spread/websocket/private/execution) [更新]
-    - 新增 `execFeeV2`字段, 表示現貨單腿的成交手續費
-    - 新增 `feeCurrency`字段, 表示各單腿成交時的手續費幣種
 
 ## 2025-06-24
 ### REST API
@@ -1350,20 +1429,11 @@ import '/src/css/changelog.css';
 - [保險池餘額](../v5/websocket/public/insurance-pool) [新增]
     - 新增保險池餘額推送
 
-## 2025-05-06
-### REST API
-- [價差交易限頻](../v5/rate-limit#spread-trading) [更新]
-    - 修改下改撤接口的頻率從100/分到20/秒
-    - 修改全部撤銷接口的頻率從100/分到5/秒
-
 ## 2025-04-24
 ### REST API
 - [交易日誌 (統一帳戶)](../v5/account/transaction-log) [更新]
     - 新增響應字段 `transSubType`, 用於標記移倉產生的流水
     - 修改默認查詢時間範圍, 從7天變成24小時
-- [查詢價差訂單歷史](../v5/spread/trade/order-history) [更新]
-    - 新增響應字段 `cxlRejReason`
-    - 移除冗余字段 `orderPrice`
 
 ## 2025-04-22
 ### REST API
@@ -1392,10 +1462,6 @@ import '/src/css/changelog.css';
     - `NFT`字段廢棄, 總是返回`[]`
 - [修改子帳戶的API Key設置](../v5/user/modify-sub-apikey) [更新]
     - `NFT`字段廢棄, 總是返回`[]`
-
-## 2025-04-14
-### REST API
-- [價差交易 Open API](../v5/spread/market/instrument) [新增]
 
 ## 2025-04-11
 ### REST API

@@ -5,7 +5,7 @@ sidebar_label: MMWS
 
 Market Maker WebSocket (MMWS) is a dedicated WebSocket access path for market makers and institutional clients. It provides a more stable portal for private, trade, public market data, and SBE WebSocket traffic.
 
-MMWS is designed for connection stability. It can reduce unexpected disconnects, reduce delayed pushes, and avoid handshake failures caused by frequent reconnect attempts. It does not guarantee lower absolute latency than the regular public WebSocket endpoint.
+MMWS is designed for connection stability. It can reduce unexpected disconnects, reduce delayed pushes, and avoid handshake failures caused by frequent reconnect attempts. It does not guarantee lower absolute latency than `stream.bybit.com`.
 
 ## Supported paths
 
@@ -19,7 +19,6 @@ MMWS supports the following V5 WebSocket paths:
 | Inverse market data | `/v5/public/inverse` |
 | Spot market data | `/v5/public/spot` |
 | Option market data | `/v5/public/option` |
-| Spread market data | `/v5/public/spread` |
 | Spot SBE market data | `/v5/public-sbe/spot` |
 | Linear SBE market data | `/v5/public-sbe/linear` |
 | Inverse SBE market data | `/v5/public-sbe/inverse` |
@@ -31,6 +30,10 @@ wss://{MMWS hostname}/v5/private
 wss://{MMWS hostname}/v5/trade
 wss://{MMWS hostname}/v5/public/linear
 ```
+
+## MMWS Eligibility Requirements
+
+Clients at **Pro 2 or above** can apply for the access. We review eligibility quarterly and revoke access if a client's tier falls below Pro 2.
 
 ## Access setup
 
@@ -52,3 +55,8 @@ After approval, Bybit will provide private MMWS hostnames for your account. Keep
 - Do not share the assigned MMWS hostnames outside your approved infrastructure.
 - If your source IP changes, update the whitelist before routing production traffic through the dedicated hostname.
 - For SBE payload structure and channel details, see [SBE Basic Information](../../sbe/sbe-basic-info).
+
+## MMWS vs. Primary WS
+
+- **Availability Zone routing.** MMWS runs in AWS Tokyo AZ2 and AZ4. Connections can be routed through either zone and may incur additional cross-AZ latency.
+- **JSON market data.** Of the two endpoints, only MMWS supports JSON market data subscriptions.

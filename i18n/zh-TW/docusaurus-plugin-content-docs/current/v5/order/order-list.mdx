@@ -7,8 +7,9 @@ sidebar_position: 6
 獲取歷史訂單紀錄. 由於訂單創建/撤銷是**異步**的, 該接口返回數據可能會有延遲. 若您想實時獲取訂單信息, 您可以查詢該[接口](open-order#)或者通過websocket推送(推薦)
 
 :::tip
-* **7天內的訂單**: <br/>支持查詢**除了**"Cancelled"(完全取消), "Rejected", "Deactivated"以外的[終態訂單](../enum#orderstatus)
-* **24小時的订单**: <br/>對於完全取消(Cancelled),以及"Rejected", "Deactivated"的訂單僅支持查詢過去24小時的訂單記錄
+* 自 **2026 年 12 月 3 日**起，省略 `orderStatus` 時，結果會排除 `Cancelled`、`Rejected` 和 `Deactivated` 訂單。
+* 若 `orderStatus` 包含 `Cancelled`、`Rejected` 或 `Deactivated` 任一狀態，這三種狀態的訂單僅可查詢**過去 24 小時**的紀錄。所有指定狀態合計最多返回**最近的 10,000 筆訂單**。
+* 若 `orderStatus` 包含 `Cancelled`，查詢結果會排除部分成交的訂單。若要查詢部分成交的訂單，請省略 `orderStatus`，或使用 `orderId` 或 `orderLinkId` 查詢。
 * **7天外的訂單**: 所有账户都只能查詢到有過成交的訂單, 即完全成交, 部分成交但最終取消的訂單
 :::
 
@@ -25,7 +26,7 @@ sidebar_position: 6
 |orderId |false |string |訂單ID |
 |orderLinkId |false |string |用戶自定義訂單ID |
 |orderFilter |false |string |`Order`: 普通單, `StopOrder`: 條件單, 支持現貨和期貨<br/>`tpslOrder`: 現貨止盈止損單, `OcoOrder`: OCO訂單<br/>`BidirectionalTpslOrder`: 現貨雙向止盈止損訂單 <ul><li>默認返回全部類型訂單</li></ul>|
-|[orderStatus](../enum#orderstatus) |false |string |訂單狀態, 不傳則默認查詢所有終態訂單|
+|[orderStatus](../enum#orderstatus) |false |string |可傳入單一狀態，或以逗號分隔多個狀態，例如 `Filled,Cancelled`。只要包含 `Cancelled`、`Deactivated` 或 `Rejected` 任一狀態，所有指定狀態合計最多返回**最近的 10,000 筆訂單**。這三種狀態的訂單僅可查詢**過去 24 小時**的紀錄。 |
 |startTime |false |integer |開始時間戳 (毫秒) <ul><li>startTime 和 endTime都不傳入, 則默認返回最近7天的數據</li><li>startTime 和 endTime都傳入的話, 則確保endTime - startTime <= 7天</li><li>若只傳startTime，則查詢startTime和startTime+7天的數據</li><li>若只傳endTime，則查詢endTime-7天和endTime的數據</li></ul>|
 |endTime |false |integer |結束時間戳 (毫秒) |
 |limit |false |integer |每頁數量限制. [`1`, `50`]. 默認: `20`|
@@ -99,7 +100,7 @@ sidebar_position: 6
 <TabItem value="http" label="HTTP">
 
 ```http
-GET /v5/order/history?category=linear&limit=1 HTTP/1.1
+GET /v5/order/history?category=linear&orderStatus=Cancelled&limit=1 HTTP/1.1
 Host: api-testnet.bybit.com
 X-BAPI-SIGN: XXXXX
 X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
@@ -119,6 +120,7 @@ session = HTTP(
 )
 print(session.get_order_history(
     category="linear",
+    orderStatus="Cancelled",
     limit=1,
 ))
 ```
@@ -133,7 +135,11 @@ import com.bybit.api.client.domain.*;
 import com.bybit.api.client.domain.trade.*;
 import com.bybit.api.client.service.BybitApiClientFactory;
 var client = BybitApiClientFactory.newInstance("YOUR_API_KEY", "YOUR_API_SECRET", BybitApiConfig.TESTNET_DOMAIN).newTradeRestClient();
-var orderHistory = TradeOrderRequest.builder().category(CategoryType.LINEAR).limit(10).build();
+var orderHistory = TradeOrderRequest.builder()
+    .category(CategoryType.LINEAR)
+    .orderStatus(OrderStatus.CANCELLED)
+    .limit(1)
+    .build();
 System.out.println(client.getOrderHistory(orderHistory));
 ```
 
@@ -152,6 +158,7 @@ const client = new RestClientV5({
 client
     .getHistoricOrders({
         category: 'linear',
+        orderStatus: 'Cancelled',
         limit: 1,
     })
     .then((response) => {

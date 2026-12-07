@@ -39,13 +39,14 @@ Query all api keys information of a sub UID.
 |>> Options |array |Permission of USDC Contract. It supports trade option and USDC perpetual. `OptionsTrade` |
 |>> Derivatives |array |`DerivativesTrade` |
 |>> Exchange |array |Permission of convert `ExchangeHistory` |
+|>> FiatBitPay |array |Bybit Pay Orders permission on the subaccount API key. Returns `["FaitPayOrder"]` when granted. The field is `[]` or omitted when the permission has never been granted or has been revoked. |
 |>> Earn |array |Permission of earn product `Earn` |
 |>> Affiliate |array |Not applicable to sub account, always `[]` |
 |>> BlockTrade |array |Not applicable to subaccount, always `[]`|
 |>> NFT |array |**Deprecated**, always `[]`|
 |>> CopyTrading |array |**Deprecated**, always `[]`|
 |> secret |string |Always `"******"` |
-|> readOnly |boolean |`true`, `false`|
+|> readOnly |boolean |`true` means read-only. `false` means read and write. |
 |> deadlineDay |integer |The remaining valid days of api key. Only for those api key with no IP bound or the password has been changed |
 |> flag |string |Api key type |
 |nextPageCursor |string |Refer to the `cursor` request parameter |
@@ -156,12 +157,15 @@ client
                     "Exchange": [
                         "ExchangeHistory"
                     ],
+                    "FiatBitPay": [
+                        "FaitPayOrder"
+                    ],
                     "NFT": [],
                     "Affiliate": [],
                     "Earn": []
                 },
                 "secret": "******",
-                "readOnly": false,
+                "readOnly": true,
                 "deadlineDay": 21,
                 "flag": "hmac"
             }

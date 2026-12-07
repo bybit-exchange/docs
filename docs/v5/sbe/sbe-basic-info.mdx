@@ -4,8 +4,8 @@ sidebar_label: SBE Basic Information
 sidebar_position: 1
 ---
 
-:::info MMWS / Gateway only
-All SBE-based feeds are described in this section are available **only** via the **Market Maker WebSocket (MMWS) / Market Maker Gateway (GW)** infrastructure.
+:::info MMWS only
+All SBE-based feeds are described in this section are available **only** via the **Market Maker WebSocket (MMWS) / Primary WS** infrastructure.
 For access and architecture details, see the official announcement: [Market Maker Gateway](https://announcements.bybit.com/en/article/introducing-the-market-maker-gateway-for-enhanced-api-connectivity-and-performance-bltfaba80a427cac5e5/)
 :::
 
@@ -40,9 +40,17 @@ Compared with JSON WebSocket feeds, SBE provides:
 - Microsecond timestamp precision
 - Lower CPU usage for both encoding and decoding
 
-## SBE Connection Limit
-- **Spot:** 1500 connections limit per dedicated MMWS host.
-- **Futures (linear + inverse):** 3000 connections limit per dedicated MMWS host.
+## Market Data Limit
+You can query your connection limits and current usage via [Get Institution Connection Limit](../institution/connection-limit).
+
+### SBE Connection
+- **Spot:** 1500 connections limit per Singapore or Tokyo dedicated MMWS host.
+- **Futures (linear + inverse):** 3000 connections limit per Singapore or Tokyo dedicated MMWS host.
+- Once you breach the connection limit, new connections return **HTTP 429**.
+
+### JSON Connection
+- **Spot:** 1500 connections limit per Tokyo dedicated MMWS host.
+- **Futures (linear + inverse):** 3000 connections limit per Tokyo dedicated MMWS host.
 - Once you breach the connection limit, new connections return **HTTP 429**.
 
 ## Behavior Of PreLaunch Contracts
