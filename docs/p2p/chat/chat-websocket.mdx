@@ -1,0 +1,47 @@
+---
+title: P2P Chat Message WebSocket
+sidebar_label: Chat Message WebSocket
+sidebar_position: 8
+---
+
+Use the private chat stream to receive P2P chat messages.
+
+| Environment | WebSocket URL |
+| --- | --- |
+| Testnet | `wss://stream-testnet.bybit.com/v5/private` |
+| Mainnet | `wss://stream.bybit.com/v5/private` |
+
+See [WebSocket Connect](../../v5/ws/connect) for more about the private connection.
+
+### `p2p_chat_open_api` topic
+
+A single subscription covers the authenticated user's chat sessions. Each update contains one message and its encrypted session ID.
+
+```json
+{"op": "subscribe", "args": ["p2p_chat_open_api"]}
+```
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `topic` | string | Always `p2p_chat_open_api` for this stream. |
+| `ts` | integer | Time when the server packaged the update, in Unix milliseconds. |
+| `data` | object | One chat message, corresponding to an entry in `result.messages` from [Get Chat Message List](./get-message-list#response-parameters). |
+
+Example text message from Testnet.
+
+```json
+{
+    "ts": 1796651692906,
+    "topic": "p2p_chat_open_api",
+    "data": {
+        "sendUserNickName": "<sender nickname>",
+        "id": 3005913527,
+        "contentType": "str",
+        "message": "{\"content\":\"P2P WebSocket documentation test. No action needed.\",\"msgType\":301,\"fileName\":\"\",\"duration\":\"\",\"voiceStatus\":\"\"}",
+        "createDate": 1796651692766,
+        "sessionId": "<encrypted session ID>"
+    }
+}
+```
+
+After reconnecting, use `data.sessionId` to [retrieve missed messages](./get-message-list). To [mark messages as read](./mark-chat-messages-as-read), pass the same session ID and send `data.id` as a decimal string in `messageId`.
