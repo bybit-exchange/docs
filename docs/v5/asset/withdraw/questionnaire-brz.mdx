@@ -1,0 +1,200 @@
+---
+title: Questionnaire - Brazil
+sidebar_label: Questionnaire (Brazil)
+sidebar_position: 19
+---
+
+The `questionnaire` field carries Travel Rule information for Brazil users (Brazil International Account & Bybit global Brazil kyc users). For deposits, submit it through [Submit Deposit Originator Info](/docs/v5/asset/deposit/submit-info). For withdrawals, submit it through [Withdraw](/docs/v5/asset/withdraw).
+
+The required information depends on whether the transaction is an **internal transfer** or an **on-chain transaction**, its USD equivalent amount, and the counterparty's wallet type.
+
+:::info
+- Submit `questionnaire` as a **serialized JSON string**, not an object or a Base64-encoded value.
+- Max length: **16384** bytes
+- Field names use **lowerCamelCase**. Submit the exact enum values listed below.
+- Country codes follow **ISO 3166-1 alpha-3**, e.g. `BRA`.
+- The amount tier is determined automatically from the transaction's USD equivalent: **below 50,000 USD** or **50,000 USD and above**.
+- Include only the fields applicable to your transaction.
+:::
+
+### Internal Transfers
+
+Internal incoming and outgoing transfers use the same questionnaire. Provide the relationship between the parties and the transaction purpose.
+
+| Field | Type | Required | Comments |
+|:----- |:-----|:---------|:---------|
+|sameEconomicGroup |string |**true** |Whether both parties belong to the same economic group. `yes` or `no`; do not use a boolean |
+|transactionPurposeCategory |string |**true** |Select a category available for the transaction's amount tier. See [Purpose Categories](#purpose-categories) |
+|transactionPurposeDetail |string |Conditional |Required when the category is `servicesOrSalary`, `familyTransfers`, or `investmentOrProperty`. Select a matching value from [Purpose Details](#purpose-details) |
+|transactionPurposeText |string |Conditional |Required when the category is `other`. Describe the purpose in at least **15 characters** after trimming leading and trailing whitespace |
+
+### On-Chain Deposits and Withdrawals
+
+For an on-chain **deposit**, provide the **sender's** information. For an on-chain **withdrawal**, provide the **recipient's** information.
+
+#### Wallet and Counterparty Fields
+
+| Field | Type | Required | Comments |
+|:----- |:-----|:---------|:---------|
+|walletType |integer |**true** |`0`: custodial wallet held with an exchange or VASP. `1`: non-custodial wallet |
+|vaspCode |string |Conditional |Required when `walletType=0`. Retrieve the code from [Get available VASPs](/docs/v5/asset/withdraw/vasp-list). Omit when `walletType=1` |
+|isSelfWallet |boolean |Conditional |Required for **deposits** when `walletType=1`. `true`: your own wallet. `false`: someone else's wallet |
+|unhostWalletType |integer |Conditional |Required for **withdrawals** when `walletType=1`. `0`: your own wallet. `1`: someone else's wallet |
+|legalType |string |Conditional |Required for a custodial wallet or someone else's non-custodial wallet. `individual`: person. `company`: company or institution |
+|firstName |string |Conditional |Required when `legalType=individual`. Counterparty's first name |
+|lastName |string |Conditional |Required when `legalType=individual`. Counterparty's last name |
+|companyName |string |Conditional |Required when `legalType=company`. Full company or institution name |
+|country |string |Conditional |Counterparty's country of residence, e.g. `BRA`. For individuals: **required below 50,000 USD**, optional at 50,000 USD and above. For companies: **required in both tiers** |
+|poiType |string |Conditional |Required for a custodial wallet or someone else's non-custodial wallet. See [Identity Document Types](#identity-document-types) |
+|poiNumber |string |Conditional |Required whenever `poiType` is required. Send the document number as a **string** to preserve leading zeros. Document information is required regardless of the counterparty's country |
+
+:::note
+For **your own non-custodial wallet**, provide only `walletType`, the ownership field for the endpoint (`isSelfWallet` for deposits or `unhostWalletType` for withdrawals), and the applicable transaction purpose fields below. At 50,000 USD and above, also provide `sameEconomicGroup`.
+
+Omit `legalType`, name, country, and identity document fields for this wallet type.
+:::
+
+#### Identity Document Types
+
+| Applies to | Accepted `poiType` values |
+|:----------- |:-------------------------|
+|Individuals and companies |`ID_CARD`, `PASSPORT`, `DRIVERS`, `RESIDENCE_PERMIT` |
+|Individuals only |`CPF` is also available |
+|Companies only |`COMPANY_DOC`, `CNPJ` are also available |
+|Custodial wallets at 50,000 USD and above; someone else's non-custodial wallet in either tier |`PAN` is also available for individuals and companies. It is not available for custodial wallets below 50,000 USD |
+|Other document types |Enter the specific document type directly in `poiType`. Do not add a separate field for it |
+
+#### Transaction Purpose Fields
+
+These rules apply to all on-chain wallet types, including your own non-custodial wallet.
+
+| Field | Type | Below 50,000 USD | 50,000 USD and above |
+|:----- |:-----|:----------------|:--------------------|
+|sameEconomicGroup |string |Omit |**Required**. Whether both parties belong to the same economic group. `yes` or `no`; do not use a boolean |
+|transactionPurposeCategory |string |**Required** |Optional for a company with a custodial wallet; **required** in all other cases |
+|transactionPurposeDetail |string |Omit |**Required** when the category is `servicesOrSalary`, `familyTransfers`, or `investmentOrProperty`. Select a matching detail below |
+|transactionPurposeText |string |**Required** when the category is `other`. Minimum **5 characters** for an individual with a custodial wallet; **15 characters** in all other cases |**Required** when the category is `other`. Minimum **15 characters** |
+
+Text length is measured after trimming leading and trailing whitespace. At 50,000 USD and above, a company with a custodial wallet may omit the purpose category; in that case, also omit the purpose detail and text.
+
+Use these structured purpose fields instead of the legacy `transactionPurpose` field. The Brazil on-chain questionnaire does not collect company representative information, document issuing country or expiry date, detailed address, or birth information.
+
+### Purpose Categories
+
+The following categories apply to both internal transfers and on-chain transactions, except for the low-amount `servicesOrSalary` option described below.
+
+| `transactionPurposeCategory` | Meaning | Below 50,000 USD | 50,000 USD and above |
+|:--------------------------- |:--------|:----------------|:--------------------|
+|ownAccountTransfer |Transfer between your own accounts |Available |Available |
+|cryptoTrade |Cryptocurrency trading |Available |Available |
+|internationalTravel |International travel |Available |Unavailable |
+|informationServices |Information services |Available |Unavailable |
+|businessServices |Business services |Available |Unavailable |
+|otherServicePayment |Other service payments |Available |Unavailable |
+|giftDonation |Gift or donation |Available |Unavailable as a category; use `familyTransfers` with detail `giftDonation` |
+|servicesOrSalary |Services or salary |Available **only for on-chain transactions involving your own non-custodial wallet**. Omit `transactionPurposeDetail` |Available; a purpose detail is required |
+|familyTransfers |Family transfers |Unavailable |Available; a purpose detail is required |
+|investmentOrProperty |Investment or property |Unavailable |Available; a purpose detail is required |
+|other |Other purpose |Available; purpose text is required |Available; purpose text is required |
+
+### Purpose Details
+
+For transactions of **50,000 USD and above**, select one `transactionPurposeDetail` that matches the chosen category. For all other categories, omit this field.
+
+| `transactionPurposeCategory` | `transactionPurposeDetail` | Meaning |
+|:--------------------------- |:--------------------------|:--------|
+|servicesOrSalary |technologySoftware |Technology or software services |
+|servicesOrSalary |consultingManagementLegal |Consulting, management, or legal services |
+|servicesOrSalary |engineeringServices |Engineering services |
+|servicesOrSalary |salary |Salary |
+|servicesOrSalary |otherServices |Other services |
+|familyTransfers |familyAid |Family financial support |
+|familyTransfers |giftDonation |Gift or donation |
+|investmentOrProperty |stocks |Stocks |
+|investmentOrProperty |investmentFunds |Investment funds |
+|investmentOrProperty |companyEquity |Company equity |
+|investmentOrProperty |realEstateTrade |Real estate transactions |
+
+### Examples
+
+The first five examples show the questionnaire object **before serialization**. Replace placeholder VASP codes and document numbers with the actual counterparty information. The final example shows the serialized request field.
+
+#### Internal Transfer — Below 50,000 USD, Gift or Donation
+
+```json
+{
+  "sameEconomicGroup": "no",
+  "transactionPurposeCategory": "giftDonation"
+}
+```
+
+#### On-Chain Deposit — Below 50,000 USD, Individual + Custodial Wallet
+
+```json
+{
+  "walletType": 0,
+  "vaspCode": "EXAMPLE_VASP",
+  "legalType": "individual",
+  "firstName": "Ana",
+  "lastName": "Silva",
+  "country": "BRA",
+  "poiType": "CPF",
+  "poiNumber": "00000000000",
+  "transactionPurposeCategory": "other",
+  "transactionPurposeText": "Event fee"
+}
+```
+
+#### On-Chain Withdrawal — Below 50,000 USD, Your Own Non-Custodial Wallet
+
+```json
+{
+  "walletType": 1,
+  "unhostWalletType": 0,
+  "transactionPurposeCategory": "servicesOrSalary"
+}
+```
+
+#### On-Chain Withdrawal — 50,000 USD and Above, Company + Custodial Wallet
+
+The transaction purpose is optional in this case.
+
+```json
+{
+  "walletType": 0,
+  "vaspCode": "EXAMPLE_VASP",
+  "legalType": "company",
+  "companyName": "Example Ltda.",
+  "country": "BRA",
+  "poiType": "CNPJ",
+  "poiNumber": "00000000000000",
+  "sameEconomicGroup": "no"
+}
+```
+
+#### On-Chain Withdrawal — 50,000 USD and Above, Someone Else's Non-Custodial Wallet
+
+```json
+{
+  "walletType": 1,
+  "unhostWalletType": 1,
+  "legalType": "individual",
+  "firstName": "Ana",
+  "lastName": "Silva",
+  "poiType": "CPF",
+  "poiNumber": "00000000000",
+  "sameEconomicGroup": "no",
+  "transactionPurposeCategory": "familyTransfers",
+  "transactionPurposeDetail": "giftDonation"
+}
+```
+
+#### Serialized Questionnaire Field
+
+This request fragment shows how to submit `questionnaire` as a JSON string. Include the other required endpoint parameters in the actual request.
+
+```json
+{
+  "questionnaire": "{\"walletType\":1,\"unhostWalletType\":0,\"transactionPurposeCategory\":\"servicesOrSalary\"}"
+}
+```
