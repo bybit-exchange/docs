@@ -221,11 +221,6 @@ const config = {
             items: [
               {
                 type: 'doc',
-                docId: 'pilot-feature/pilot',
-                label: 'Pilot Features',
-              },
-              {
-                type: 'doc',
                 docId: 'changelog/v5',
                 label: 'Changelog',
               },
