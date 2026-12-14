@@ -1,0 +1,85 @@
+---
+title: Create or Update Normal Loan Position
+sidebar_label: Create or Update Normal Loan Position
+sidebar_position: 7
+---
+Omit `positionId` and provide `mode: 0` to create a normal loan position. Provide an existing normal `positionId` to update its alias. An empty `positionId` is invalid.
+
+> Permission: "Spot trade"<br/>
+> UID rate limit: 1 req / second
+
+### HTTP Request
+<APIEndpoint method="POST" url="/v5/crypto-loan-common/loan-position" />
+
+### Request Parameters
+
+| Parameter | Required | Type | Comments |
+|:----- |:------- |:----- |:----- |
+|positionId|false|string|Omit to create a position. Provide an existing normal position ID to update its alias. An empty string is invalid.|
+|mode|Conditional|integer|Required for creation and must be `0`. Optional for an update, but must be `0` when provided.|
+|alias|false|string|Optional alias. An empty string clears the alias; omitting it during an update preserves the current alias.|
+
+### Response Parameters
+
+| Parameter | Type | Comments |
+|:----- |:----- |:----- |
+|positionId|string|Created or updated normal position ID.|
+|mode|integer|Saved position mode; currently `0` for normal positions.|
+|alias|string|Saved position alias.|
+
+### Error Codes
+
+| Code | Description |
+|:----- |:----- |
+|148050|Maximum number of normal loan positions reached.|
+|148051|Creating an additional loan position is not available for this account.|
+|148052|Account site does not match request site.|
+
+### Request Example
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/crypto-loan-common/loan-position HTTP/1.1
+Host: api-testnet.bybit.com
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1678886400000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 46
+
+{
+    "mode": 0,
+    "alias": "BTC position"
+}
+```
+
+</TabItem>
+</Tabs>
+
+To update an alias, use the following request body. Pass `"alias": ""` to clear it.
+
+```json
+{
+    "positionId": "1",
+    "alias": "Long-term position"
+}
+```
+
+### Response Example
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "positionId": "1",
+        "mode": 0,
+        "alias": "BTC position"
+    },
+    "retExtInfo": {},
+    "time": 1678886400000
+}
+```

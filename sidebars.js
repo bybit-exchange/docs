@@ -525,6 +525,9 @@ const sidebars = {
             'v5/new-crypto-loan/adjust-collateral',
             'v5/new-crypto-loan/ltv-adjust-history',
             'v5/new-crypto-loan/crypto-loan-position',
+            'v5/new-crypto-loan/loan-position',
+            'v5/new-crypto-loan/loan-position-list',
+            'v5/new-crypto-loan/supply-position',
             'v5/new-crypto-loan/max-loan-amt',
             {
               type: 'category',

@@ -19,6 +19,7 @@ sidebar_position: 2
 ### 請求參數
 | 參數 | 是否必需 | 類型 | 說明|
 |:----- |:-------|:-----|------ |
+|positionId|false|string|倉位 ID。不傳或傳空字串時，使用默認普通倉位（`1`）。|
 |loanCurrency |**true** |string |借款幣種|
 |amount |**true** |string |還款金額|
 
@@ -40,9 +41,10 @@ X-BAPI-API-KEY: XXXXXX
 X-BAPI-TIMESTAMP: 1752569628364
 X-BAPI-RECV-WINDOW: 5000
 Content-Type: application/json
-Content-Length: 52
+Content-Length: 75
 
 {
+    "positionId": "1",
     "loanCurrency": "BTC",
     "amount": "0.005"
 }
@@ -59,8 +61,9 @@ session = HTTP(
     api_secret="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
 )
 print(session.repay_flexible_crypto_loan(
+    positionId="1",
     loanCurrency="BTC",
-    loanAmount="0.005",
+    amount="0.005",
 ))
 ```
 

@@ -17,6 +17,7 @@ sidebar_position: 3
 ### Request Parameters
 | Parameter | Required | Type | Comments|
 |:----- |:-------|:-----|------ |
+|positionId|false|string|Position ID. Omit or pass an empty string to use the default normal position (`1`).|
 |orderCurrency |**true** |string |Currency to borrow|
 |orderAmount |**true** |string |Amount to borrow|
 |annualRate |**true** |string|Customizable annual interest rate, e.g., `0.02` means 2%|
@@ -33,6 +34,13 @@ sidebar_position: 3
 |:----- |:-----|----- |
 |orderId |string |Loan order ID|
 
+### Error Codes
+
+| Code | Description |
+|:----- |:----- |
+|148052|Account site does not match request site.|
+|148053|This collateral asset is already used in another loan position.|
+
 ### Request Example
 
 <Tabs groupId="programming-languages">
@@ -46,9 +54,10 @@ X-BAPI-API-KEY: XXXXXX
 X-BAPI-TIMESTAMP: 1752633649752
 X-BAPI-RECV-WINDOW: 5000
 Content-Type: application/json
-Content-Length: 208
+Content-Length: 231
 
 {
+    "positionId": "1",
     "orderCurrency": "ETH",
     "orderAmount": "1.5",
     "annualRate": "0.022",
@@ -72,6 +81,7 @@ session = HTTP(
     api_secret="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
 )
 print(session.borrow_fixed_crypto_loan(
+    positionId="1",
     loanCurrency="ETH",
     loanAmount="1.5",
     annualRate="0.022",

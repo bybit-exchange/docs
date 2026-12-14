@@ -17,6 +17,7 @@ sidebar_position: 4
 ### 請求參數
 | 參數 | 是否必需 | 類型 | 說明|
 |:----- |:-------|:-----|------ |
+|positionId|false|string|倉位 ID。不傳或傳空字串時，使用默認普通倉位（`1`）。|
 |currency |**true** |string |質押幣種|
 |amount |**true** |string |調整金額|
 |direction |**true** |string |`0`: 增加質押金; `1`: 減少質押金|
@@ -25,6 +26,12 @@ sidebar_position: 4
 | 參數 | 類型 | 說明|
 |:----- |:-----|----- |
 |adjustId |long |質押金調整交易ID|
+
+### 錯誤碼
+
+| 錯誤碼 | 描述 |
+|:----- |:----- |
+|148053|此抵押資產已用於另一個借貸倉位。|
 
 ### 請求示例
 
@@ -39,9 +46,10 @@ X-BAPI-API-KEY: XXXXXX
 X-BAPI-TIMESTAMP: 1752627997649
 X-BAPI-RECV-WINDOW: 5000
 Content-Type: application/json
-Content-Length: 69
+Content-Length: 92
 
 {
+    "positionId": "1",
     "currency": "BTC",
     "amount": "0.08",
     "direction": "1"
@@ -59,6 +67,7 @@ session = HTTP(
     api_secret="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
 )
 print(session.adjust_collateral_amount_new_crypto_loan(
+    positionId="1",
     currency="BTC",
     amount="0.08",
     direction="1",
