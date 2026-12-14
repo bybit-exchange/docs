@@ -12,6 +12,7 @@ sidebar_position: 11
 ### Request Parameters
 | Parameter | Required | Type | Comments|
 |:----- |:-------|:-----|------ |
+|positionId|false|string|Position ID. Omit or pass an empty string to use the default normal position (`1`).|
 |loanId |false |string |Loan contract ID. Either `loanId` or `loanCurrency` needs to be passed|
 |loanCurrency |false |string |Loan coin. Either `loanId` or `loanCurrency` needs to be passed|
 
@@ -33,9 +34,10 @@ X-BAPI-API-KEY: XXXXXX
 X-BAPI-TIMESTAMP: 1752656296791
 X-BAPI-RECV-WINDOW: 5000
 Content-Type: application/json
-Content-Length: 50
+Content-Length: 73
 
 {
+    "positionId": "1",
     "loanId": "570",
     "loanCurrency": "ETH"
 }
@@ -52,6 +54,7 @@ session = HTTP(
     api_secret="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
 )
 print(session.repay_fixed_crypto_loan(
+    positionId="1",
     loanId="570",
     loanCurrency="ETH",
 ))

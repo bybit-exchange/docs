@@ -4,6 +4,56 @@ title: V5
 
 import '/src/css/changelog.css';
 
+## 2026-12-14
+### REST API
+
+- [Create or Update Normal Loan Position](../v5/new-crypto-loan/loan-position) [NEW]
+    - Add `POST /v5/crypto-loan-common/loan-position` to create a normal loan position with `mode=0` or update an existing position's alias. An empty `positionId` is invalid; an empty `alias` clears the alias.
+- [Get Normal Loan Position List](../v5/new-crypto-loan/loan-position-list) [NEW]
+    - Add `GET /v5/crypto-loan-common/loan-position-list` to query active normal positions, including positions with zero LTV. Omit `positionId` or pass an empty string to query all active normal positions.
+- [Get Supply Position](../v5/new-crypto-loan/supply-position) [NEW]
+    - Add `GET /v5/crypto-loan-common/supply-position` to query supply assets aggregated by currency and the total supply value in USD.
+- [Adjust Collateral Amount](../v5/new-crypto-loan/adjust-collateral) [UPDATE]
+    - Add optional request parameter `positionId`. Omit it or pass an empty string to use the default normal position (`1`).
+- [Obtain Max Loan Amount](../v5/new-crypto-loan/max-loan-amt) [UPDATE]
+    - Add optional request parameter `positionId`. Omit it or pass an empty string to use the default normal position (`1`).
+- [Get Max. Allowed Collateral Reduction Amount](../v5/new-crypto-loan/reduce-max-collateral-amt) [UPDATE]
+    - Add optional query parameter `positionId`. Omit it or pass an empty string to use the default normal position (`1`).
+- [Get Crypto Loan Position](../v5/new-crypto-loan/crypto-loan-position) [UPDATE]
+    - Add optional query parameter `positionId`, defaulting to the normal position (`1`) when omitted or empty.
+    - Add response fields `alias`, `marginCallLTV`, `delayedLiqLTV`, `liqLTV`, `delayedLiqTime`, and `eMode`.
+- [Get Collateral Adjustment History](../v5/new-crypto-loan/ltv-adjust-history) [UPDATE]
+    - Add optional query parameter `positionId`. Omit it or pass an empty string to query all normal and E-Mode positions. Each response item includes its own `positionId`.
+- [Borrow (Fixed Loan)](../v5/new-crypto-loan/fixed/borrow) [UPDATE]
+    - Add optional request parameter `positionId`. Omit it or pass an empty string to use the default normal position (`1`).
+- [Repay (Fixed Loan)](../v5/new-crypto-loan/fixed/repay) [UPDATE]
+    - Add optional request parameter `positionId`. Omit it or pass an empty string to use the default normal position (`1`).
+- [Collateral Repayment (Fixed Loan)](../v5/new-crypto-loan/fixed/repay-collateral) [UPDATE]
+    - Add optional request parameter `positionId`. Omit it or pass an empty string to use the default normal position (`1`).
+- [Get Borrow Contract Info](../v5/new-crypto-loan/fixed/borrow-contract) [UPDATE]
+    - Add optional query parameter `positionId`. Omit it or pass an empty string to query all normal and E-Mode positions. Each contract includes its own `positionId`.
+    - Clarify contract field descriptions and pagination: `nextPageCursor` is empty for an exact `orderId` query or an empty result.
+- [Get Borrow Order Info](../v5/new-crypto-loan/fixed/borrow-order) [UPDATE]
+    - Add optional query parameter `positionId`. Omit it or pass an empty string to query all normal and E-Mode positions. Each order includes its own `positionId`.
+- [Get Repayment History (Fixed Loan)](../v5/new-crypto-loan/fixed/repay-history) [UPDATE]
+    - Add optional query parameter `positionId`. Omit it or pass an empty string to query all normal and E-Mode positions. Add `positionId` to each repayment order and its contract-level `details` items.
+    - Clarify repayment amounts, statuses, and types. `nextPageCursor` is the last returned repayment order ID; it is empty for an exact `repayId` query or an empty result.
+- [Borrow (Flexible Loan)](../v5/new-crypto-loan/flexible/borrow) [UPDATE]
+    - Add optional request parameter `positionId`. Omit it or pass an empty string to use the default normal position (`1`).
+- [Repay (Flexible Loan)](../v5/new-crypto-loan/flexible/repay) [UPDATE]
+    - Add optional request parameter `positionId`. Omit it or pass an empty string to use the default normal position (`1`).
+- [Collateral Repayment (Flexible Loan)](../v5/new-crypto-loan/flexible/repay-collateral) [UPDATE]
+    - Add optional request parameter `positionId`. Omit it or pass an empty string to use the default normal position (`1`).
+- [Get Borrowing History (Flexible Loan)](../v5/new-crypto-loan/flexible/loan-orders) [UPDATE]
+    - Add optional query parameter `positionId`. Omit it or pass an empty string to query all normal and E-Mode positions. Each response item includes its own `positionId`.
+- [Get Flexible Loans](../v5/new-crypto-loan/flexible/unpaid-loan-order) [UPDATE]
+    - Add optional query parameter `positionId`. Omit it or pass an empty string to query all normal and E-Mode positions. Each response item includes its own `positionId`.
+- [Get Repayment History (Flexible Loan)](../v5/new-crypto-loan/flexible/repay-orders) [UPDATE]
+    - Add optional query parameter `positionId`. Omit it or pass an empty string to query all normal and E-Mode positions. Each response item includes its own `positionId`.
+- [Error Codes](../v5/error#crypto-loan-new) [UPDATE]
+    - Add `148050`: normal loan position limit reached; `148051`: additional positions unavailable for the account; `148052`: account site does not match request site; `148053`: collateral already used in another loan position.
+    - `148052` applies to position creation/update, fixed and flexible borrowing, and [Supply](../v5/new-crypto-loan/fixed/supply). `148053` applies to collateral adjustment, fixed and flexible borrowing, and [Renew](../v5/new-crypto-loan/fixed/renew).
+
 ## 2026-12-10
 - primary-ws host stops "/v5/public/*" connection [UPDATE]
 

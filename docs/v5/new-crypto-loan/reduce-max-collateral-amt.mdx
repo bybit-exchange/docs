@@ -11,8 +11,11 @@ Retrieve the maximum redeemable amount of your collateral asset based on LTV.
 <APIEndpoint method="GET" url="/v5/crypto-loan-common/max-collateral-amount" />
 
 ### Request Parameters
+Pass these parameters in the URL query string.
+
 | Parameter | Required | Type | Comments|
 |:----- |:-------|:-----|------ |
+|positionId|false|string|Position ID. Omit or pass an empty string to use the default normal position (`1`).|
 |currency|**true**|string|Collateral coin|
 
 ### Response Parameters
@@ -26,7 +29,7 @@ Retrieve the maximum redeemable amount of your collateral asset based on LTV.
 <TabItem value="http" label="HTTP">
 
 ```http
-GET /v5/crypto-loan-common/max-collateral-amount?currency=BTC HTTP/1.1
+GET /v5/crypto-loan-common/max-collateral-amount?currency=BTC&positionId=1 HTTP/1.1
 Host: api-testnet.bybit.com
 X-BAPI-SIGN: XXXXXX
 X-BAPI-API-KEY: XXXXXX
@@ -45,7 +48,8 @@ session = HTTP(
     api_secret="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
 )
 print(session.get_max_allowed_collateral_reduction_amount_new_crypto_loan(
-    collateralCurrency="BTC",
+    positionId="1",
+    currency="BTC",
 ))
 ```
 

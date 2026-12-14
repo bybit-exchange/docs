@@ -1,0 +1,243 @@
+---
+title: Get Order History
+sidebar_label: Get Order History (2 years)
+sidebar_position: 6
+---
+
+Query order history. As order creation/cancellation is **asynchronous**, the data returned from this endpoint may delay. If you want to get
+real-time order information, you could query this [endpoint](open-order#) or rely on the [websocket stream](../websocket/private/order) (recommended).
+
+:::tip rule
+* Starting **December 3, 2026**, omitting `orderStatus` excludes `Cancelled`, `Rejected`, and `Deactivated` orders from the results.
+* If `orderStatus` includes `Cancelled`, `Rejected`, or `Deactivated`, orders with those statuses are available only for the **past 24 hours**. The result set is limited to the **most recent 10,000 orders** across all requested statuses.
+* Including `Cancelled` in `orderStatus` excludes partially filled orders. To retrieve partially filled orders, omit `orderStatus` or query by `orderId` or `orderLinkId`.
+* The orders **beyond 7 days**: <br/>supports querying orders which have fills only, i.e., fully filled, partial filled but cancelled orders
+:::
+
+### HTTP Request
+<APIEndpoint method="GET" url="/v5/order/history" />
+
+### Request Parameters
+| Parameter | Required | Type | Comments|
+|:----- |:-------|:-----|------ |
+|[category](../enum#category) |**true** |string |Product type `linear`, `inverse`, `spot`, `option`|
+|symbol |false |string |Symbol name, like `BTCUSDT`, uppercase only|
+|baseCoin |false |string |Base coin, uppercase only|
+|settleCoin |false |string |Settle coin, uppercase only|
+|orderId |false |string |Order ID |
+|orderLinkId |false |string |User customised order ID |
+|orderFilter |false |string |`Order`: active order<br/>`StopOrder`: conditional order for Futures and Spot<br/>`tpslOrder`: spot TP/SL order<br/>`OcoOrder`: spot OCO orders<br/>`BidirectionalTpslOrder`: Spot bidirectional TPSL order <ul><li>all kinds of orders are returned by default</li></ul>|
+|[orderStatus](../enum#orderstatus) |false |string |Pass one status or multiple comma-separated statuses, such as `Filled,Cancelled`. If the filter includes any of `Cancelled`, `Deactivated`, or `Rejected`, the entire result set is limited to the **most recent 10,000 orders** across all requested statuses. Orders with those three statuses are available only for the **past 24 hours**. |
+|startTime |false |integer |The start timestamp (ms)<ul><li>startTime and endTime are not passed, return 7 days by default</li><li>Only startTime is passed, return range between startTime and startTime+7 days</li><li>Only endTime is passed, return range between endTime-7 days and endTime</li><li>If both are passed, the rule is endTime - startTime <= 7 days</li></ul>|
+|endTime |false |integer |The end timestamp (ms)|
+|limit |false |integer |Limit for data size per page. [`1`, `50`]. Default: `20`|
+|cursor |false |string |Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of the result set|
+
+### Response Parameters
+| Parameter | Type | Comments|
+|:----- |:-----|------ |
+|category |string |Product type |
+|list |array |Object |
+|> orderId  |string |Order ID |
+|> orderLinkId |string |User customised order ID |
+|> parentOrderLinkId |string |Indicates the linked parent order for attached take-profit and stop-loss orders. Supported for futures and options.<ul><li>[Amending](amend-order#) take-profit or stop-loss orders does not change the parentOrderLinkId</li><li>**Futures**: using [set trading stop](../position/trading-stop#) to update attached TP/SL from the original order does not change the parentOrderLinkId.</li><li>**Options**: using [set trading stop](../position/trading-stop#) to update attached TP/SL from the original order will change the parentOrderLinkId.</li><li>**Futures & Options**: if TP/SL is set via [set trading stop](../position/trading-stop#) for a position that originally has no attached TP/SL, the parentOrderLinkId is meaningless.</li></ul> |
+|> blockTradeId  |string |Block trade ID |
+|> symbol |string |Symbol name |
+|> price |string |Order price |
+|> qty |string |Order qty |
+|> side |string |Side. `Buy`,`Sell`|
+|> isLeverage |string |Whether to borrow. `0`: false, `1`: true.|
+|> [positionIdx](../enum#positionidx) |integer |Position index. Used to identify positions in different position modes |
+|> [orderStatus](../enum#orderstatus) |string |Order status |
+|> [createType](../enum#createtype) |string |Order create type. Spot does not have this key|
+|> [cancelType](../enum#canceltype) |string |Cancel type |
+|> [rejectReason](../enum#rejectreason) |string |Reject reason|
+|> avgPrice |string |Average filled price, returns `""` for those orders without avg price|
+|> leavesQty |string |The remaining qty not executed|
+|> leavesValue |string |The estimated value not executed|
+|> cumExecQty |string |Cumulative executed order qty |
+|> cumExecValue |string |Cumulative executed order value|
+|> cumExecFee |string |<ul><li>`inverse`, `option`: Cumulative executed trading fee.</li><li>`linear`, `spot`: Deprecated. Use `cumFeeDetail` instead.</li></ul>|
+|> [timeInForce](../enum#timeinforce) |string |Time in force |
+|> [orderType](../enum#ordertype) |string |Order type. `Market`,`Limit`. For TP/SL orders, is the order type after the order was triggered <ul><li>`Block trade Roll Back`, `Block trade-Limit`: Unique enum values for Unified account block trades</li></ul>  |
+|> [stopOrderType](../enum#stopordertype) |string |Stop order type |
+|> orderIv |string |Implied volatility |
+|> marketUnit |string |The unit for `qty` when create **Spot market** orders. `baseCoin`, `quoteCoin` |
+|> slippageToleranceType |string |Spot and Futures market order slippage tolerance type `TickSize`, `Percent`, `UNKNOWN`(default)|
+|> slippageTolerance |string |Slippage tolerance value|
+|> triggerPrice |string |Trigger price. If `stopOrderType`=_TrailingStop_, it is activate price. Otherwise, it is trigger price |
+|> takeProfit |string |Take profit price |
+|> stopLoss |string |Stop loss price |
+|> tpslMode |string |TP/SL mode, `Full`: entire position for TP/SL. `Partial`: partial position tp/sl. Spot does not have this field, and Option returns always "" |
+|> ocoTriggerBy |string |The trigger type of Spot OCO order.`OcoTriggerByUnknown`, `OcoTriggerByTp`, `OcoTriggerBySl`|
+|> tpLimitPrice |string |The limit order price when take profit price is triggered|
+|> slLimitPrice |string |The limit order price when stop loss price is triggered|
+|> [tpTriggerBy](../enum#triggerby) |string |The price type to trigger take profit |
+|> [slTriggerBy](../enum#triggerby) |string |The price type to trigger stop loss |
+|> triggerDirection |integer |Trigger direction. `1`: rise, `2`: fall |
+|> [triggerBy](../enum#triggerby) |string |The price type of trigger price |
+|> lastPriceOnCreated |string |Last price when place the order, Spot is not applicable |
+|> basePrice |string |Last price when place the order, Spot has this field only |
+|> reduceOnly |boolean |Reduce only. `true` means reduce position size |
+|> closeOnTrigger |boolean |Close on trigger. <a href="https://www.bybit.com/en/help-center/article/Close-On-Trigger-Order">What is a close on trigger order?</a> |
+|> placeType |string |Place type, `option` used. `iv`, `price`|
+|> [smpType](../enum#smptype) |string |SMP execution type|
+|> smpGroup |string |Smp group ID. If the UID has no group, it is `"0"` by default |
+|> smpOrderId |string |The counterparty's orderID which triggers this SMP execution|
+|> createdTime |string |Order created timestamp (ms) |
+|> updatedTime |string |Order updated timestamp (ms) |
+|> extraFees |string |Trading fee rate information. Currently, this data is returned only for spot orders placed on the Indonesian site or spot fiat currency orders placed on the EU site. In other cases, an empty string is returned. Enum: [feeType](../enum#extrafeesfeetype), [subFeeType](../enum#extrafeessubfeetype) |
+|> cumFeeDetail |json |<ul><li>`linear`, `spot`: Cumulative trading fee details instead of `cumExecFee`</li></ul> |
+|> rpiTakerAccess |boolean |Whether the order has matched with an RPI order as the counterparty. `true`: the counterparty is an RPI order, `false`: the counterparty is not an RPI order. |
+|> rpiMatchedQty |string |Cumulative quantity matched against RPI orders as the counterparty. |
+|nextPageCursor |string |Refer to the `cursor` request parameter |
+
+<a href="/api-explorer/v5/trade/order-list"><Button>RUN >></Button></a>
+
+---
+
+### Request Example
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/order/history?category=linear&orderStatus=Cancelled&limit=1 HTTP/1.1
+Host: api-testnet.bybit.com
+X-BAPI-SIGN: XXXXX
+X-BAPI-API-KEY: xxxxxxxxxxxxxxxxxx
+X-BAPI-TIMESTAMP: 1672221263407
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+from pybit.unified_trading import HTTP
+session = HTTP(
+    testnet=True,
+    api_key="xxxxxxxxxxxxxxxxxx",
+    api_secret="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+)
+print(session.get_order_history(
+    category="linear",
+    orderStatus="Cancelled",
+    limit=1,
+))
+```
+
+</TabItem>
+<TabItem value="java" label="Java">
+
+```java
+import com.bybit.api.client.config.BybitApiConfig;
+import com.bybit.api.client.domain.trade.request.TradeOrderRequest;
+import com.bybit.api.client.domain.*;
+import com.bybit.api.client.domain.trade.*;
+import com.bybit.api.client.service.BybitApiClientFactory;
+var client = BybitApiClientFactory.newInstance("YOUR_API_KEY", "YOUR_API_SECRET", BybitApiConfig.TESTNET_DOMAIN).newTradeRestClient();
+var orderHistory = TradeOrderRequest.builder()
+    .category(CategoryType.LINEAR)
+    .orderStatus(OrderStatus.CANCELLED)
+    .limit(1)
+    .build();
+System.out.println(client.getOrderHistory(orderHistory));
+```
+
+</TabItem>
+<TabItem value="Node" label="Node.js">
+
+```n4js
+const { RestClientV5 } = require('bybit-api');
+
+const client = new RestClientV5({
+    testnet: true,
+    key: 'xxxxxxxxxxxxxxxxxx',
+    secret: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
+});
+
+client
+    .getHistoricOrders({
+        category: 'linear',
+        orderStatus: 'Cancelled',
+        limit: 1,
+    })
+    .then((response) => {
+        console.log(response);
+    })
+    .catch((error) => {
+        console.error(error);
+    });
+```
+
+</TabItem>
+</Tabs>
+
+### Response Example
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "orderId": "14bad3a1-6454-43d8-bcf2-5345896cf74d",
+                "orderLinkId": "YLxaWKMiHU",
+                "blockTradeId": "",
+                "symbol": "BTCUSDT",
+                "price": "26864.40",
+                "qty": "0.003",
+                "side": "Buy",
+                "isLeverage": "",
+                "positionIdx": 1,
+                "orderStatus": "Cancelled",
+                "cancelType": "UNKNOWN",
+                "rejectReason": "EC_PostOnlyWillTakeLiquidity",
+                "avgPrice": "0",
+                "leavesQty": "0.000",
+                "leavesValue": "0",
+                "cumExecQty": "0.000",
+                "cumExecValue": "0",
+                "cumExecFee": "0",
+                "timeInForce": "PostOnly",
+                "orderType": "Limit",
+                "stopOrderType": "UNKNOWN",
+                "orderIv": "",
+                "triggerPrice": "0.00",
+                "takeProfit": "0.00",
+                "stopLoss": "0.00",
+                "tpTriggerBy": "UNKNOWN",
+                "slTriggerBy": "UNKNOWN",
+                "triggerDirection": 0,
+                "triggerBy": "UNKNOWN",
+                "lastPriceOnCreated": "0.00",
+                "reduceOnly": false,
+                "closeOnTrigger": false,
+                "smpType": "None",
+                "smpGroup": "0",
+                "smpOrderId": "",
+                "tpslMode": "",
+                "tpLimitPrice": "",
+                "slLimitPrice": "",
+                "placeType": "",
+                "slippageToleranceType": "UNKNOWN",
+                "slippageTolerance": "",
+                "createdTime": "1684476068369",
+                "updatedTime": "1684476068372",
+                "extraFees": "",
+                "cumFeeDetail": {
+                    "MNT": "0.00242968"
+                },
+                "rpiTakerAccess": false,
+                "rpiMatchedQty": "0"
+            }
+        ],
+        "nextPageCursor": "page_token%3D39380%26",
+        "category": "linear"
+    },
+    "retExtInfo": {},
+    "time": 1684766282976
+}
+```

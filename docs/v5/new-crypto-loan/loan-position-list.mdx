@@ -1,0 +1,94 @@
+---
+title: Get Normal Loan Position List
+sidebar_label: Get Normal Loan Position List
+sidebar_position: 8
+---
+Returns active normal positions, including positions with zero LTV, ordered by position ID. Omit `positionId` to return all active normal positions.
+
+> Permission: "Spot trade"<br/>
+> UID rate limit: 5 req / second
+
+### HTTP Request
+<APIEndpoint method="GET" url="/v5/crypto-loan-common/loan-position-list" />
+
+### Request Parameters
+
+Pass these parameters in the URL query string.
+
+| Parameter | Required | Type | Comments |
+|:----- |:------- |:----- |:----- |
+|positionId|false|string|Optional normal position ID. Omit or pass an empty string to query all active normal positions.|
+
+### Response Parameters
+
+| Parameter | Type | Comments |
+|:----- |:----- |:----- |
+|list|array|Active normal positions ordered by position ID.|
+|> positionId|string|Normal position ID.|
+|> alias|string|Saved position alias; empty when unset or cleared.|
+|> ltv|string|Current position LTV.|
+|> marginCallLTV|string|Margin call LTV threshold.|
+|> delayedLiqLTV|string|Delayed liquidation LTV threshold.|
+|> liqLTV|string|Immediate liquidation LTV threshold.|
+|> delayedLiqTime|string|Configured delayed liquidation grace period.|
+|> eMode|string|Position mode; always `0` in this normal position list.|
+|> totalCollateral|string|Collateral value in USD for this position.|
+|> totalDebt|string|Fixed and flexible debt value in USD for this position.|
+|> borrowList|array|Borrowed currencies in this position.|
+|>> loanCurrency|string|Borrowed currency.|
+|>> flexibleTotalDebt|string|Total flexible debt in the borrowed currency.|
+|>> flexibleTotalDebtUSD|string|Total flexible debt in USD.|
+|>> flexibleHourlyInterestRate|string|Flexible hourly interest rate.|
+|>> fixedTotalDebt|string|Total fixed debt in the borrowed currency.|
+|>> fixedTotalDebtUSD|string|Total fixed debt in USD.|
+|> collateralList|array|Collateral currencies in this position.|
+|>> currency|string|Collateral currency.|
+|>> amount|string|Collateral amount in the currency.|
+|>> amountUSD|string|Collateral value in USD.|
+|>> colRes|string|Platform collateral restriction status for this currency.|
+
+### Request Example
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/crypto-loan-common/loan-position-list?positionId=1 HTTP/1.1
+Host: api-testnet.bybit.com
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1678886400000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+</Tabs>
+
+### Response Example
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "positionId": "1",
+                "alias": "BTC position",
+                "ltv": "0",
+                "marginCallLTV": "0.85",
+                "delayedLiqLTV": "0.90",
+                "liqLTV": "0.95",
+                "delayedLiqTime": "0",
+                "eMode": "0",
+                "totalCollateral": "0",
+                "totalDebt": "0",
+                "borrowList": [],
+                "collateralList": []
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1678886400000
+}
+```
