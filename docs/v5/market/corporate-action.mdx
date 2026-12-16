@@ -31,7 +31,7 @@ Corporate actions are retained for 14 days and are returned in descending order 
 |> symbol |string |Symbol name, such as `NVDAUSDT` |
 |> baseCoin |string |Underlying asset ticker, such as `NVDA` |
 |> actionType |string |Corporate action type. `ForwardSplit`, `ReverseSplit`, or `Dividend` |
-|> status |string |Corporate action status |
+|> [status](../enum#corporateactionstatus) |string |Corporate action status |
 |> effectiveTime |integer |Effective timestamp (ms) |
 |> details |object |Corporate-action-specific details. See the applicable action type below |
 |>> splitFactor |string |Split factor. Only returned for forward or reverse splits |
@@ -92,7 +92,7 @@ print(session.get_corporate_action(
         "symbol": "AAPLUSDT",
         "baseCoin": "AAPL",
         "actionType": "ForwardSplit",
-        "status": "Completed",
+        "status": "SUCCESS",
         "effectiveTime": 1788278400000,
         "details": {
           "splitFactor": "4",
@@ -119,7 +119,7 @@ print(session.get_corporate_action(
         "symbol": "AAPLUSDT",
         "baseCoin": "AAPL",
         "actionType": "Dividend",
-        "status": "Announced",
+        "status": "WAITING",
         "effectiveTime": 1788278400000,
         "details": {
           "dividendAmountPerShare": "0.25",
