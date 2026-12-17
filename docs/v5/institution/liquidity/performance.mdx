@@ -1,0 +1,99 @@
+---
+title: Get Hourly Liquidity Performance
+sidebar_label: Get Hourly Liquidity Performance
+---
+
+:::tip
+This endpoint requires API key authentication and signature. It returns only data the institution is authorized to access.
+
+Depth values are returned as strings to preserve precision. If no data is available for the requested hour, the API returns `retCode: 180002` (`Hourly data unconfirmed`) and an empty `result` object.
+:::
+
+### HTTP Request
+<APIEndpoint method="GET" url="/v5/ins/liquidity/performance" />
+
+### Request Parameters
+| Parameter | Required | Type | Comments |
+|:----- |:-------|:-----|------ |
+| targetId | true | string | Assessment target ID. Each request queries one target. |
+| dateHour | true | string | UTC hour in `YYYY-MM-DDTHH:00:00` format, without `Z` or a time zone offset. The rolling 30-day window includes the current hour. |
+
+### Response Parameters
+| Parameter | Type | Comments |
+|:----- |:-----|----- |
+| list | array | Liquidity records for the requested target and hour |
+| > targetId | string | Assessment target ID |
+| > date | string | UTC date in `YYYY-MM-DD` format |
+| > hour | integer | UTC hour, from 0 to 23 |
+| > tradingSession | string | Trading session (e.g. `RTH` or `NRTH`); can be `null` |
+| > symbol | string | Trading symbol |
+| > bizType | string | Business type |
+| > symbolGroup | string | Symbol group |
+| > baseCoin | string | Base coin |
+| > completedSnapshots | integer | Number of completed snapshots |
+| > totalSnapshots | integer | Total number of snapshots (unsigned 32-bit integer) |
+| > depthMetrics | array | Depth metrics for the configured bands; can be empty |
+| >> bps | integer | Depth band in basis points |
+| >> combinedDepthRequired | string | Required combined bid and ask depth |
+| >> combinedDepthAverage | string | Average combined bid and ask depth |
+| >> bidDepthRequired | string | Required bid depth |
+| >> bidDepthAverage | string | Average bid depth |
+| >> askDepthRequired | string | Required ask depth |
+| >> askDepthAverage | string | Average ask depth |
+| >> depthAverage | string | Average depth |
+
+### Request Example
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/ins/liquidity/performance?targetId=lr261216a-core&dateHour=2026-12-15T00%3A00%3A00 HTTP/1.1
+Host: api-testnet.bybit.com
+X-BAPI-API-KEY: XXXXX
+X-BAPI-TIMESTAMP: 1765756800000
+X-BAPI-RECV-WINDOW: 5000
+X-BAPI-SIGN: XXXXX
+```
+
+</TabItem>
+</Tabs>
+
+### Response Example
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "targetId": "lr261216a-core",
+                "date": "2026-12-15",
+                "hour": 0,
+                "tradingSession": null,
+                "symbol": "BTCUSDT",
+                "bizType": "crypto",
+                "symbolGroup": "CORE",
+                "baseCoin": "BTC",
+                "completedSnapshots": null,
+                "totalSnapshots": 60,
+                "depthMetrics": [
+                    {
+                        "bps": 5,
+                        "combinedDepthRequired": "100000.00000000",
+                        "combinedDepthAverage": "123456.7800",
+                        "bidDepthRequired": null,
+                        "bidDepthAverage": null,
+                        "askDepthRequired": null,
+                        "askDepthAverage": null,
+                        "depthAverage": null
+                    }
+                ]
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1765756800000
+}
+```
