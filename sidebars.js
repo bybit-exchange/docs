@@ -398,6 +398,11 @@ const sidebars = {
         },
         {
           type: 'category',
+          label: 'Liquidity',
+          items: ['v5/institution/liquidity/performance']
+        },
+        {
+          type: 'category',
           label: 'SBE',
           items: [
             'v5/sbe/sbe-basic-info',

@@ -1,0 +1,99 @@
+---
+title: 查詢小時流動性表現
+sidebar_label: 查詢小時流動性表現
+---
+
+:::tip
+此接口需要 API Key 簽名驗證，僅返回該機構獲授權查詢的數據。
+
+深度值以字串返回以保留精度。若指定小時尚無資料，則返回 `retCode: 180002`（`Hourly data unconfirmed`），且 `result` 為 `{}`。
+:::
+
+### HTTP 請求
+<APIEndpoint method="GET" url="/v5/ins/liquidity/performance" />
+
+### 請求參數
+| 參數 | 是否必須 | 類型 | 說明 |
+|:----- |:-------|:-----|------ |
+| targetId | true | string | 考核目標 ID。每次請求查詢一個目標。 |
+| dateHour | true | string | UTC 整點，格式為 `YYYY-MM-DDTHH:00:00`，不帶 `Z` 或時區偏移。可查詢過去 30 天（滾動窗口）及當前小時。 |
+
+### 返回參數
+| 參數 | 類型 | 說明 |
+|:----- |:-----|----- |
+| list | array | 指定目標在該小時的流動性記錄 |
+| > targetId | string | 考核目標 ID |
+| > date | string | UTC 日期，格式為 `YYYY-MM-DD` |
+| > hour | integer | UTC 小時，範圍為 0 至 23 |
+| > tradingSession | string 或 null | 交易時段（例如 `RTH` 或 `NRTH`），可為 `null` |
+| > symbol | string | 交易對 |
+| > bizType | string | 業務類型 |
+| > symbolGroup | string | 交易對分組 |
+| > baseCoin | string | 基礎幣種 |
+| > completedSnapshots | integer 或 null | 已完成的快照數 |
+| > totalSnapshots | integer | 快照總數（32 位元無符號整數） |
+| > depthMetrics | array | 按配置檔位返回的深度指標，可為空陣列 |
+| >> bps | integer | 深度檔位，單位為基點 |
+| >> combinedDepthRequired | string 或 null | 買賣雙邊合計深度要求 |
+| >> combinedDepthAverage | string 或 null | 買賣雙邊合計平均深度 |
+| >> bidDepthRequired | string 或 null | 買盤深度要求 |
+| >> bidDepthAverage | string 或 null | 買盤平均深度 |
+| >> askDepthRequired | string 或 null | 賣盤深度要求 |
+| >> askDepthAverage | string 或 null | 賣盤平均深度 |
+| >> depthAverage | string 或 null | 平均深度 |
+
+### 請求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/ins/liquidity/performance?targetId=lr261216a-core&dateHour=2026-12-15T00%3A00%3A00 HTTP/1.1
+Host: api-testnet.bybit.com
+X-BAPI-API-KEY: XXXXX
+X-BAPI-TIMESTAMP: 1765756800000
+X-BAPI-RECV-WINDOW: 5000
+X-BAPI-SIGN: XXXXX
+```
+
+</TabItem>
+</Tabs>
+
+### 返回示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "targetId": "lr261216a-core",
+                "date": "2026-12-15",
+                "hour": 0,
+                "tradingSession": null,
+                "symbol": "BTCUSDT",
+                "bizType": "crypto",
+                "symbolGroup": "CORE",
+                "baseCoin": "BTC",
+                "completedSnapshots": null,
+                "totalSnapshots": 60,
+                "depthMetrics": [
+                    {
+                        "bps": 5,
+                        "combinedDepthRequired": "100000.00000000",
+                        "combinedDepthAverage": "123456.7800",
+                        "bidDepthRequired": null,
+                        "bidDepthAverage": null,
+                        "askDepthRequired": null,
+                        "askDepthAverage": null,
+                        "depthAverage": null
+                    }
+                ]
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1765756800000
+}
+```
