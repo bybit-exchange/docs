@@ -8,6 +8,8 @@ Query the withdrawal addresses in the address book.
 
 :::tip
 * The API key for querying this endpoint must have withdrawal permissions.
+* An EVM address is a network-level universal address rather than an address for a single chain. It supports Ethereum-compatible addresses starting with `0x`. Add it once to use it across all supported Ethereum-compatible chains in UMC. Its `coin` value is `baseCoin`.
+* To view the chains currently supported by EVM addresses, check the supported chains when adding an EVM address on the platform or in the App.
 :::
 
 
@@ -17,9 +19,9 @@ Query the withdrawal addresses in the address book.
 ### Request Parameters
 | Parameter | Required | Type | Comments|
 |:----- |:-------|:-----|------ |
-|coin |false |string |Coin: <ul><li> When passing `coin=baseCoin`, it refers to the universal addresses.</li><li>When passing a coin name, it refers to the regular address on the chain.</li></ul> |
-|chain |false |string |Chain name:<ul><li>When only passing the chain name, it returns both regular addresses and universal addresses.</li><li>When passing the chain name and `coin=baseCoin`, it only returns the universal address corresponding to the chain.</li></ul> |
-|addressType |false |integer |Address type. `0`: OnChain Address Type(Regular Address Type and Universal Address Type). `1`: Internal Transfer Address Type(Invalid "coin" & "chain" Parameters) `2`: On chain address and internal transfer address type (Invalid "coin" & "chain" Parameters)|
+|coin |false |string |Coin: <ul><li>When passing `coin=baseCoin` without `chain`, it returns both universal addresses and EVM addresses.</li><li>When passing `coin=baseCoin` and `chain=EVM`, it returns only EVM addresses.</li><li>When passing a coin name, it refers to the regular address on the chain.</li></ul> |
+|chain |false |string |Chain name. Supports `EVM`:<ul><li>When passing `chain=EVM`, it returns EVM addresses.</li><li>When passing a specific chain name, it returns addresses for that chain: both regular and universal addresses if `coin` is omitted, or only universal addresses if `coin=baseCoin`.</li></ul> |
+|addressType |false |integer |Address type. `0`: OnChain Address Type(Regular Address Type, Universal Address Type and EVM Address Type). `1`: Internal Transfer Address Type(Invalid "coin" & "chain" Parameters) `2`: On chain address and internal transfer address type (Invalid "coin" & "chain" Parameters)|
 |limit |false |integer |Limit for data size per page. [`1`, `50`]. Default: `50`|
 |cursor |false |string |Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of the result set|
 
@@ -27,13 +29,13 @@ Query the withdrawal addresses in the address book.
 | Parameter | Type | Comments|
 |:----- |:-----|----- |
 |rows |array|Object |
-|> coin |string |Coin |
-|> chain |string |Chain name |
+|> coin |string |Coin. `baseCoin` for universal addresses and EVM addresses |
+|> chain |string |Chain name. `EVM` for EVM addresses |
 |> address |string |Address|
 |> tag |string |Address tag |
 |> remark |string |remark |
 |> status|integer |Address status:`0`: Normal. `1`: New Addresses are prohibited from withdrawing coins for 24 Hours.|
-|> addressType|integer |Address type. `0`: OnChain Address Type(Regular Address Type And Universal Address Type) `1`: Internal Transfer Address Type. `2`: Internal Transfer Address Type And OnChain Address Type|
+|> addressType|integer |Address type. `0`: OnChain Address Type(Regular Address Type, Universal Address Type and EVM Address Type) `1`: Internal Transfer Address Type. `2`: Internal Transfer Address Type And OnChain Address Type|
 |> verified |integer |Whether the address has been verified or not: `0`: Unverified Address. `1`: Verified Address.|
 |> createAt |string |Address create time|
 |nextPageCursor |string|Cursor. Used for pagination |
@@ -83,6 +85,17 @@ X-BAPI-RECV-WINDOW: 5000
                 "address": "0x48101adb67d426cb15e46be5f1d9f6ab25f311ea",
                 "tag": "",
                 "remark": "Universal Address",
+                "status": 0,
+                "addressType": 0,
+                "verified": 0,
+                "createdAt": "1760951332"
+            },
+            {
+                "coin": "baseCoin",
+                "chain": "EVM",
+                "address": "0x48101adb67d426cb15e46be5f1d9f6ab25f311ea",
+                "tag": "",
+                "remark": "EVM Address",
                 "status": 0,
                 "addressType": 0,
                 "verified": 0,

@@ -8,6 +8,8 @@ sidebar_position: 14
 
 :::tip
 * 查詢此端點的apikey必須具備提幣權限.
+* EVM 地址為網路級通用地址，不屬於單條公鏈，支援以 `0x` 開頭的以太坊系地址。用戶添加一次即可在 UMC 下所有支援的以太坊系鏈使用，對應的 `coin` 值為 `baseCoin`。
+* EVM 地址目前支援的鏈，請在平台或 App 添加 EVM 地址時查看。
 :::
 
 ### HTTP 請求
@@ -16,9 +18,9 @@ sidebar_position: 14
 ### 請求參數
 | 參數 | 是否必需 | 類型 | 說明|
 |:----- |:-------|:-----|------ |
-|coin |false |string |幣種：<ul><li>當傳入 `coin=baseCoin` 時，表示通用地址</li><li>當傳入幣種名稱時，表示此幣種的鏈上地址</li></ul> |  
-|chain |false |string |鏈名稱：<ul><li>僅傳入鏈名稱時，返回普通地址和通用地址</li><li>傳入鏈名稱 + `coin=baseCoin`時，僅返回該鏈對應的通用地址</li></ul> |  
-|addressType |false |integer |地址類型:`0`:鏈上地址類型（普通地址類型和通用地址類型）`1`:內部轉賬地址類型（"coin" 和 "chain" 參數無效）`2`:鏈上地址和內部轉賬地址類型（"coin" 和 "chain" 參數無效）|  
+|coin |false |string |幣種：<ul><li>傳入 `coin=baseCoin` 且不傳 `chain` 時，返回通用地址和 EVM 地址</li><li>同時傳入 `coin=baseCoin` 和 `chain=EVM` 時，僅返回 EVM 地址</li><li>當傳入幣種名稱時，表示此幣種的鏈上地址</li></ul> |
+|chain |false |string |鏈名稱，支援傳入 `EVM`：<ul><li>傳入 `chain=EVM` 時，返回 EVM 地址</li><li>傳入指定鏈名稱時，返回該單鏈對應的地址：不傳 `coin` 時返回普通地址和通用地址；傳入 `coin=baseCoin` 時僅返回通用地址</li></ul> |
+|addressType |false |integer |地址類型:`0`:鏈上地址類型（普通地址類型、通用地址類型和 EVM 地址類型）`1`:內部轉賬地址類型（"coin" 和 "chain" 參數無效）`2`:鏈上地址和內部轉賬地址類型（"coin" 和 "chain" 參數無效）|
 |limit |false |integer |每頁數據大小的限制。範圍:[`1`, `50`]。默認值:`50`|  
 |cursor |false |string |游標，用於翻頁|
 
@@ -26,13 +28,13 @@ sidebar_position: 14
 | 參數 | 類型 | 說明|
 |:----- |:-----|----- |
 |rows |array|Object |  
-|> coin |string |幣種 |  
-|> chain |string |鏈名稱 |  
+|> coin |string |幣種，通用地址和 EVM 地址為 `baseCoin` |
+|> chain |string |鏈名稱，EVM 地址為 `EVM` |
 |> address |string |地址 |  
 |> tag |string |地址標籤 |  
 |> remark |string |備註 |  
 |> status |integer |地址狀態：`0`:正常`1`:新地址禁止提幣 24 小時|  
-|> addressType |integer |地址類型:`0`:鏈上地址類型（普通地址類型和通用地址類型）`1`:內部轉賬地址類型`2`:內部轉賬地址類型和鏈上地址類型|  
+|> addressType |integer |地址類型:`0`:鏈上地址類型（普通地址類型、通用地址類型和 EVM 地址類型）`1`:內部轉賬地址類型`2`:內部轉賬地址類型和鏈上地址類型|
 |> verified |integer |地址是否已驗證:`0`:未驗證地址`1`:已驗證地址|  
 |> createAt |string |地址創建時間 |  
 |nextPageCursor |string |游標，用於分頁 |
@@ -81,6 +83,17 @@ X-BAPI-RECV-WINDOW: 5000
                 "address": "0x48101adb67d426cb15e46be5f1d9f6ab25f311ea",
                 "tag": "",
                 "remark": "Universal Address",
+                "status": 0,
+                "addressType": 0,
+                "verified": 0,
+                "createdAt": "1760951332"
+            },
+            {
+                "coin": "baseCoin",
+                "chain": "EVM",
+                "address": "0x48101adb67d426cb15e46be5f1d9f6ab25f311ea",
+                "tag": "",
+                "remark": "EVM Address",
                 "status": 0,
                 "addressType": 0,
                 "verified": 0,
