@@ -1,0 +1,58 @@
+---
+title: 查詢出借資產持倉
+sidebar_label: 查詢出借資產持倉
+sidebar_position: 9
+---
+查詢目前用戶按幣種彙總的出借資產。沒有出借資產時，返回空的 `supplyList` 和 `totalSupply: "0"`。
+
+> 權限: "現貨"<br/>
+> UID 頻率: 5次/秒
+
+### HTTP 請求
+<APIEndpoint method="GET" url="/v5/crypto-loan-common/supply-position" />
+
+### 請求參數
+
+無。
+
+### 響應參數
+
+| 參數 | 類型 | 說明 |
+|:----- |:----- |:----- |
+|supplyList|array|此用戶的出借資產幣種。|
+|> currency|string|出借資產幣種。|
+|> amount|string|出借資產數量，以該幣種計價。|
+|> amountUSD|string|出借資產美元價值。|
+|totalSupply|string|出借資產總美元價值。|
+
+### 請求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/crypto-loan-common/supply-position HTTP/1.1
+Host: api-testnet.bybit.com
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1678886400000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+</Tabs>
+
+### 響應示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "supplyList": [],
+        "totalSupply": "0"
+    },
+    "retExtInfo": {},
+    "time": 1678886400000
+}
+```

@@ -1,0 +1,94 @@
+---
+title: 查詢普通借貸倉位列表
+sidebar_label: 查詢普通借貸倉位列表
+sidebar_position: 8
+---
+返回有效的普通倉位，包括 LTV 為零的倉位，按倉位 ID 排序。不傳 `positionId` 時返回所有有效普通倉位。
+
+> 權限: "現貨"<br/>
+> UID 頻率: 5次/秒
+
+### HTTP 請求
+<APIEndpoint method="GET" url="/v5/crypto-loan-common/loan-position-list" />
+
+### 請求參數
+
+透過 URL 查詢參數傳遞。
+
+| 參數 | 是否必需 | 類型 | 說明 |
+|:----- |:------- |:----- |:----- |
+|positionId|false|string|可選普通倉位 ID。不傳或傳空字串時，查詢所有有效普通倉位。|
+
+### 響應參數
+
+| 參數 | 類型 | 說明 |
+|:----- |:----- |:----- |
+|list|array|有效普通倉位，按倉位 ID 排序。|
+|> positionId|string|普通倉位 ID。|
+|> alias|string|已儲存的倉位別名，未設定或已清除時為空字串。|
+|> ltv|string|目前倉位 LTV。|
+|> marginCallLTV|string|追加抵押品 LTV 閾值。|
+|> delayedLiqLTV|string|延遲強平 LTV 閾值。|
+|> liqLTV|string|立即強平 LTV 閾值。|
+|> delayedLiqTime|string|配置的延遲強平寬限期。|
+|> eMode|string|倉位模式，此普通倉位列表中始終為 `0`。|
+|> totalCollateral|string|此倉位的抵押品美元價值。|
+|> totalDebt|string|此倉位的定期及活期負債美元價值。|
+|> borrowList|array|此倉位的借款幣種。|
+|>> loanCurrency|string|借款幣種。|
+|>> flexibleTotalDebt|string|活期總負債，以借款幣種計價。|
+|>> flexibleTotalDebtUSD|string|活期總負債，美元價值。|
+|>> flexibleHourlyInterestRate|string|活期每小時利率。|
+|>> fixedTotalDebt|string|定期總負債，以借款幣種計價。|
+|>> fixedTotalDebtUSD|string|定期總負債，美元價值。|
+|> collateralList|array|此倉位的抵押幣種。|
+|>> currency|string|抵押幣種。|
+|>> amount|string|抵押數量，以抵押幣種計價。|
+|>> amountUSD|string|抵押品美元價值。|
+|>> colRes|string|此幣種的平台抵押品限制狀態。|
+
+### 請求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/crypto-loan-common/loan-position-list?positionId=1 HTTP/1.1
+Host: api-testnet.bybit.com
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1678886400000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+</Tabs>
+
+### 響應示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "list": [
+            {
+                "positionId": "1",
+                "alias": "BTC position",
+                "ltv": "0",
+                "marginCallLTV": "0.85",
+                "delayedLiqLTV": "0.90",
+                "liqLTV": "0.95",
+                "delayedLiqTime": "0",
+                "eMode": "0",
+                "totalCollateral": "0",
+                "totalDebt": "0",
+                "borrowList": [],
+                "collateralList": []
+            }
+        ]
+    },
+    "retExtInfo": {},
+    "time": 1678886400000
+}
+```

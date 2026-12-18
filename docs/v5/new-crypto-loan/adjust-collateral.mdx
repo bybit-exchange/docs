@@ -17,6 +17,7 @@ You can increase or reduce your collateral amount. When you reduce, please obey 
 ### Request Parameters
 | Parameter | Required | Type | Comments|
 |:----- |:-------|:-----|------ |
+|positionId|false|string|Position ID. Omit or pass an empty string to use the default normal position (`1`).|
 |currency |**true** |string |Collateral coin|
 |amount |**true** |string |Adjustment amount|
 |direction |**true** |string |`0`: add collateral; `1`: reduce collateral|
@@ -25,6 +26,12 @@ You can increase or reduce your collateral amount. When you reduce, please obey 
 | Parameter | Type | Comments|
 |:----- |:-----|----- |
 |adjustId |long |Collateral adjustment transaction ID|
+
+### Error Codes
+
+| Code | Description |
+|:----- |:----- |
+|148053|This collateral asset is already used in another loan position.|
 
 ### Request Example
 
@@ -39,9 +46,10 @@ X-BAPI-API-KEY: XXXXXX
 X-BAPI-TIMESTAMP: 1752627997649
 X-BAPI-RECV-WINDOW: 5000
 Content-Type: application/json
-Content-Length: 69
+Content-Length: 92
 
 {
+    "positionId": "1",
     "currency": "BTC",
     "amount": "0.08",
     "direction": "1"
@@ -59,6 +67,7 @@ session = HTTP(
     api_secret="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
 )
 print(session.adjust_collateral_amount_new_crypto_loan(
+    positionId="1",
     currency="BTC",
     amount="0.08",
     direction="1",

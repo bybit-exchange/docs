@@ -4,6 +4,56 @@ title: V5
 
 import '/src/css/changelog.css';
 
+## 2026-12-18
+### REST API
+
+- [建立或更新普通借貸倉位](../v5/new-crypto-loan/loan-position) [新增]
+    - 新增 `POST /v5/crypto-loan-common/loan-position`，以 `mode=0` 建立普通借貸倉位，或更新現有倉位別名。`positionId` 不可為空字串；傳入空的 `alias` 可清除別名。
+- [查詢普通借貸倉位列表](../v5/new-crypto-loan/loan-position-list) [新增]
+    - 新增 `GET /v5/crypto-loan-common/loan-position-list`，查詢有效普通倉位，包括 LTV 為零的倉位。不傳 `positionId` 或傳空字串時，查詢所有有效普通倉位。
+- [查詢出借資產持倉](../v5/new-crypto-loan/supply-position) [新增]
+    - 新增 `GET /v5/crypto-loan-common/supply-position`，查詢按幣種彙總的出借資產及出借總美元價值。
+- [調整質押金額](../v5/new-crypto-loan/adjust-collateral) [更新]
+    - 新增可選請求參數 `positionId`。不傳或傳空字串時，使用默認普通倉位（`1`）。
+- [獲取最大可借](../v5/new-crypto-loan/max-loan-amt) [更新]
+    - 新增可選請求參數 `positionId`。不傳或傳空字串時，使用默認普通倉位（`1`）。
+- [查詢允許減少的最大質押數量](../v5/new-crypto-loan/reduce-max-collateral-amt) [更新]
+    - 新增可選查詢參數 `positionId`。不傳或傳空字串時，使用默認普通倉位（`1`）。
+- [查詢質押借幣持倉](../v5/new-crypto-loan/crypto-loan-position) [更新]
+    - 新增可選查詢參數 `positionId`，不傳或傳空字串時使用默認普通倉位（`1`）。
+    - 新增響應字段 `alias`、`marginCallLTV`、`delayedLiqLTV`、`liqLTV`、`delayedLiqTime` 和 `eMode`。
+- [查詢質押率調整歷史](../v5/new-crypto-loan/ltv-adjust-history) [更新]
+    - 新增可選查詢參數 `positionId`。不傳或傳空字串時，查詢所有普通及 E-Mode 倉位。每筆響應記錄返回其自身的 `positionId`。
+- [借款（定期）](../v5/new-crypto-loan/fixed/borrow) [更新]
+    - 新增可選請求參數 `positionId`。不傳或傳空字串時，使用默認普通倉位（`1`）。
+- [還款（定期）](../v5/new-crypto-loan/fixed/repay) [更新]
+    - 新增可選請求參數 `positionId`。不傳或傳空字串時，使用默認普通倉位（`1`）。
+- [抵押品還款（定期）](../v5/new-crypto-loan/fixed/repay-collateral) [更新]
+    - 新增可選請求參數 `positionId`。不傳或傳空字串時，使用默認普通倉位（`1`）。
+- [查詢借款合同](../v5/new-crypto-loan/fixed/borrow-contract) [更新]
+    - 新增可選查詢參數 `positionId`。不傳或傳空字串時，查詢所有普通及 E-Mode 倉位。每份合同返回其自身的 `positionId`。
+    - 補充合同字段及分頁說明：精確查詢 `orderId` 或結果為空時，`nextPageCursor` 返回空字串。
+- [查詢借款訂單](../v5/new-crypto-loan/fixed/borrow-order) [更新]
+    - 新增可選查詢參數 `positionId`。不傳或傳空字串時，查詢所有普通及 E-Mode 倉位。每筆訂單返回其自身的 `positionId`。
+- [查詢還款紀錄（定期）](../v5/new-crypto-loan/fixed/repay-history) [更新]
+    - 新增可選查詢參數 `positionId`。不傳或傳空字串時，查詢所有普通及 E-Mode 倉位。每筆還款訂單及其合同級 `details` 明細新增 `positionId`。
+    - 補充還款金額、狀態及類型說明。`nextPageCursor` 為最後返回的還款訂單 ID；精確查詢 `repayId` 或結果為空時返回空字串。
+- [借款（活期）](../v5/new-crypto-loan/flexible/borrow) [更新]
+    - 新增可選請求參數 `positionId`。不傳或傳空字串時，使用默認普通倉位（`1`）。
+- [還款（活期）](../v5/new-crypto-loan/flexible/repay) [更新]
+    - 新增可選請求參數 `positionId`。不傳或傳空字串時，使用默認普通倉位（`1`）。
+- [抵押品還款（活期）](../v5/new-crypto-loan/flexible/repay-collateral) [更新]
+    - 新增可選請求參數 `positionId`。不傳或傳空字串時，使用默認普通倉位（`1`）。
+- [查詢借款歷史（活期）](../v5/new-crypto-loan/flexible/loan-orders) [更新]
+    - 新增可選查詢參數 `positionId`。不傳或傳空字串時，查詢所有普通及 E-Mode 倉位。每筆響應記錄返回其自身的 `positionId`。
+- [查詢活期借款](../v5/new-crypto-loan/flexible/unpaid-loan-order) [更新]
+    - 新增可選查詢參數 `positionId`。不傳或傳空字串時，查詢所有普通及 E-Mode 倉位。每筆響應記錄返回其自身的 `positionId`。
+- [查詢還款紀錄（活期）](../v5/new-crypto-loan/flexible/repay-orders) [更新]
+    - 新增可選查詢參數 `positionId`。不傳或傳空字串時，查詢所有普通及 E-Mode 倉位。每筆響應記錄返回其自身的 `positionId`。
+- [錯誤碼](../v5/error#質押借貸-新版) [更新]
+    - 新增 `148050`：已達普通倉位數量上限；`148051`：帳戶不支援額外倉位；`148052`：帳戶站點與請求站點不匹配；`148053`：抵押資產已用於另一借貸倉位。
+    - `148052` 適用於建立或更新倉位、定期及活期借款和[出借](../v5/new-crypto-loan/fixed/supply)。`148053` 適用於調整抵押品、定期及活期借款和[續借](../v5/new-crypto-loan/fixed/renew)。
+
 ## 2026-12-17
 ### REST API
 - [查詢小時流動性表現](../v5/institution/liquidity/performance) [新增]
