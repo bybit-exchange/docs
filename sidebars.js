@@ -378,16 +378,6 @@ const sidebars = {
         },
         {
           type: 'category',
-          label: 'Compliance',
-          items: [
-            'v5/tm-onchain/ws-appeal',
-            'v5/tm-onchain/appeal-list',
-            'v5/tm-onchain/appeal-detail',
-            'v5/tm-onchain/appeal-commit',
-          ]
-        },
-        {
-          type: 'category',
           label: 'Institutional Loan',
           items: [
             {
@@ -601,6 +591,16 @@ const sidebars = {
             'v5/broker/exchange-broker/exchange-earning',
             'v5/broker/exchange-broker/account-info',
             'v5/broker/exchange-broker/sub-deposit-record',
+            {
+              type: 'category',
+              label: 'Compliance/AML',
+              items: [
+                'v5/tm-onchain/ws-appeal',
+                'v5/tm-onchain/appeal-list',
+                'v5/tm-onchain/appeal-detail',
+                'v5/tm-onchain/appeal-commit',
+              ]
+            },
             {
               type: 'category',
               label: 'Rate Limit Setup',
