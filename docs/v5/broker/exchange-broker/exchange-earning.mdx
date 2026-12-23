@@ -51,12 +51,13 @@ sidebar_position: 2
 |> bizType |string |Business type. `SPOT`, `DERIVATIVES`, `OPTIONS`, `CONVERT`, `FIAT_CONVERT` |
 |> symbol |string |Symbol name |
 |> coin |string |Rebate coin name|
-|> earning  |string |Rebate amount|
+|> earning  |string |Total commission amount, including `taxMarkupEarning`. Do not add `taxMarkupEarning` again.|
 |> markupEarning  |string |Earning generated from markup fee rate|
 |> baseFeeEarning  |string |Earning generated from base fee rate|
 |> orderId  |string |Order ID|
 |> execId  |string |Trade ID|
 |> execTime  |string |Order execution timestamp (ms)|
+|> taxMarkupEarning |string |Amount collected for tax remittance (Options only)|
 |nextPageCursor |string |Refer to the `cursor` request parameter|
 
 ### Request Example
@@ -124,6 +125,8 @@ client
 
 ### Response Example
 
+**Fiat Convert**
+
 ```json
 {
     "retCode": 0,
@@ -158,12 +161,59 @@ client
                 "baseFeeEarning": "0.00023568",
                 "orderId": "f26255a9-3db4-43d6-8c4a-9b31e295a16b",
                 "execId": "35c3ac53-2d71-5e0a-9098-69aa5c911a65",
-                "execTime": "1719785271731"
+                "execTime": "1719785271731",
+                "taxMarkupEarning": "0"
             }
         ],
         "nextPageCursor": ""
     },
     "retExtInfo": {},
     "time": 1701398193964
+}
+```
+
+**Options with a non-zero `taxMarkupEarning`**
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "totalEarningCat": {
+            "spot": [],
+            "derivatives": [],
+            "options": [
+                {
+                    "coin": "USDT",
+                    "earning": "0.6"
+                }
+            ],
+            "convert": [],
+            "total": [
+                {
+                    "coin": "USDT",
+                    "earning": "0.6"
+                }
+            ]
+        },
+        "details": [
+            {
+                "userId": "12345678",
+                "bizType": "OPTIONS",
+                "symbol": "BTC-30DEC22-18000-C",
+                "coin": "USDT",
+                "earning": "0.6",
+                "markupEarning": "0.1",
+                "baseFeeEarning": "0.4",
+                "orderId": "option-order001",
+                "execTime": "1672221263862",
+                "execId": "option-exec001",
+                "taxMarkupEarning": "0.1"
+            }
+        ],
+        "nextPageCursor": ""
+    },
+    "retExtInfo": {},
+    "time": 1672221263862
 }
 ```
