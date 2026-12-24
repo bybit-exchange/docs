@@ -278,6 +278,18 @@ Query for the instrument specification of online trading pairs.
             <td>>> tickSize</td><td>string</td><td>The step to increase/reduce order price </td>
         </tr>
         <tr>
+            <td>>>> tickSizeStep</td><td>array&lt;object&gt;</td><td>Order price tick sizes by price range</td>
+        </tr>
+        <tr>
+            <td>>>>> min</td><td>string</td><td>Lower bound of the price range</td>
+        </tr>
+        <tr>
+            <td>>>>> max</td><td>string</td><td>Upper bound of the price range. An empty string means no upper bound</td>
+        </tr>
+        <tr>
+            <td>>>>> tickSize</td><td>string</td><td>The step to increase/reduce order price within this price range</td>
+        </tr>
+        <tr>
             <td>> lotSizeFilter</td><td>Object</td><td>Size attributes </td>
         </tr>
         <tr>
@@ -783,37 +795,45 @@ client
 ```json
 {
     "retCode": 0,
-    "retMsg": "OK",
+    "retMsg": "success",
     "result": {
         "category": "option",
         "nextPageCursor": "",
         "list": [
             {
-                "symbol": "BTC-27MAR26-70000-P-USDT",
+                "symbolId": 466841,
+                "symbol": "BTC-24SEP27-35000-P-USDT",
                 "status": "Trading",
                 "baseCoin": "BTC",
                 "quoteCoin": "USDT",
                 "settleCoin": "USDT",
                 "optionsType": "Put",
-                "launchTime": "1743669649256",
-                "deliveryTime": "1774598400000",
+                "launchTime": "1796427600000",
+                "deliveryTime": "1821772800000",
                 "deliveryFeeRate": "0.00015",
                 "priceFilter": {
                     "minPrice": "5",
                     "maxPrice": "1110000",
-                    "tickSize": "5"
+                    "tickSize": "5",
+                    "tickSizeStep": [
+                        {
+                            "min": "0",
+                            "max": "",
+                            "tickSize": "5"
+                        }
+                    ]
                 },
                 "lotSizeFilter": {
                     "maxOrderQty": "500",
                     "minOrderQty": "0.01",
                     "qtyStep": "0.01"
                 },
-                "displayName": "BTCUSDT-27MAR26-70000-P"
+                "displayName": "BTCUSDT-24SEP27-35000-P"
             }
         ]
     },
     "retExtInfo": {},
-    "time": 1672712537130
+    "time": 1797403912112
 }
 ```
 

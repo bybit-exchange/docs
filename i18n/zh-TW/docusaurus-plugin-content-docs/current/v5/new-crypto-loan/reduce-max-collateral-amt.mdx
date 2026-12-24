@@ -11,8 +11,11 @@ sidebar_position: 3
 <APIEndpoint method="GET" url="/v5/crypto-loan-common/max-collateral-amount" />
 
 ### 請求參數
+透過 URL 查詢參數傳遞。
+
 | 參數 | 是否必需 | 類型 | 說明|
 |:----- |:-------|:-----|------ |
+|positionId|false|string|倉位 ID。不傳或傳空字串時，使用默認普通倉位（`1`）。|
 |currency|**true**|string|質押幣種|
 
 ### 響應參數
@@ -26,7 +29,7 @@ sidebar_position: 3
 <TabItem value="http" label="HTTP">
 
 ```http
-GET /v5/crypto-loan-common/max-collateral-amount?currency=BTC HTTP/1.1
+GET /v5/crypto-loan-common/max-collateral-amount?currency=BTC&positionId=1 HTTP/1.1
 Host: api-testnet.bybit.com
 X-BAPI-SIGN: XXXXXX
 X-BAPI-API-KEY: XXXXXX
@@ -45,7 +48,8 @@ session = HTTP(
     api_secret="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
 )
 print(session.get_max_allowed_collateral_reduction_amount_new_crypto_loan(
-    collateralCurrency="BTC",
+    positionId="1",
+    currency="BTC",
 ))
 ```
 

@@ -10,29 +10,33 @@ sidebar_position: 12
 <APIEndpoint method="GET" url="/v5/crypto-loan-fixed/repayment-history" />
 
 ### Request Parameters
+Pass these parameters in the URL query string.
+
 | Parameter | Required | Type | Comments|
 |:----- |:-------|:-----|------ |
+|positionId|false|string|Position ID. Omit or pass an empty string to query all positions, including normal and E-Mode positions.|
 |repayId|false|string|Repayment order ID|
 |loanCurrency|false|string|Loan coin name|
-|limit |false |string |Limit for data size per page. [`1`, `100`]. Default: `10`|
-|cursor |false |string |Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of the result set|
+|limit |false |integer|Limit for data size per page. [`1`, `100`]. Default: `10`|
+|cursor |false |long|Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of the result set|
 
 ### Response Parameters
 | Parameter | Type | Comments|
 |:----- |:-----|----- |
 |list|array|Object|
-|> details|array |Object|
+|> positionId|string|Position ID saved on this record. Each item reports its own position when querying all positions.|
+|> details|array|Contract-level repayment details for this repayment order.|
+|>> positionId|string|Risk position ID saved on this contract repayment detail.|
 |>> loanCurrency|string |Loan coin name|
-|>> repayAmount|long |Repay amount|
+|>> repayAmount|string|Amount repaid for this contract detail, in the repayment currency.|
 |>> loanId|string |Loan ID. One repayment may involve multiple loan contracts.|
 |> loanCurrency|string |Loan coin name|
-|> repayAmount|long |Repay amount|
+|> repayAmount|string|Total amount recorded on this repayment order, in the repayment currency.|
 |> repayId|string |Repay order ID|
-|> repayStatus|integer |Status, `1`: success, `2`: processing, `3`: fail|
-|> repayTime|long |Repay time|
-|> repayType|integer |Repay type, `1`: repay by user; `2`: repay by liquidation; `3`: auto repay; `4`: overdue repay; `5`: repay by delisting; `6`: repay by delay liquidation; `7`: repay by currency; `8`: transfer to flexible loan|
-|nextPageCursor |string |Refer to the `cursor` request parameter |
-|nextPageCursor |string |Refer to the `cursor` request parameter |
+|> repayStatus|integer |Repayment status: `0`: other; `1`: successful; `2`: processing; `3`: failed.|
+|> repayTime|long |Repayment time in Unix milliseconds.|
+|> repayType|integer |Repayment type: `0`: unknown; `1`: manual; `2`: liquidation; `3`: automatic; `4`: overdue; `5`: forced; `6`: delayed liquidation; `7`: currency exchange; `8`: fixed-to-flexible.|
+|nextPageCursor |string |Last returned repayment order ID for pagination. Empty for an exact repayId query or an empty result.|
 
 ### Request Example
 
@@ -40,7 +44,7 @@ sidebar_position: 12
 <TabItem value="http" label="HTTP">
 
 ```http
-GET /v5/crypto-loan-fixed/repayment-history?repayId=1780 HTTP/1.1
+GET /v5/crypto-loan-fixed/repayment-history?repayId=1782&positionId=1 HTTP/1.1
 Host: api-testnet.bybit.com
 X-BAPI-SIGN: XXXXXXX
 X-BAPI-API-KEY: XXXXXXX
@@ -59,7 +63,8 @@ session = HTTP(
     api_secret="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
 )
 print(session.get_repayment_history_fixed_crypto_loan(
-    repayId="1780",
+    positionId="1",
+    repayId="1782",
 ))
 ```
 
@@ -87,12 +92,14 @@ print(session.get_repayment_history_fixed_crypto_loan(
                     {
                         "loanCurrency": "ETH",
                         "loanId": "568",
-                        "repayAmount": "0.1"
+                        "repayAmount": "0.1",
+                        "positionId": "1"
                     },
                     {
                         "loanCurrency": "ETH",
                         "loanId": "571",
-                        "repayAmount": "1.4"
+                        "repayAmount": "1.4",
+                        "positionId": "1"
                     }
                 ],
                 "loanCurrency": "ETH",
@@ -100,10 +107,11 @@ print(session.get_repayment_history_fixed_crypto_loan(
                 "repayId": "1782",
                 "repayStatus": 1,
                 "repayTime": 1752717174353,
-                "repayType": 1
+                "repayType": 1,
+                "positionId": "1"
             }
         ],
-        "nextPageCursor": "1674"
+        "nextPageCursor": ""
     },
     "retExtInfo": {},
     "time": 1752717183557

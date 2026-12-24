@@ -1,0 +1,85 @@
+---
+title: 建立或更新普通借貸倉位
+sidebar_label: 建立或更新普通借貸倉位
+sidebar_position: 7
+---
+不傳 `positionId` 並提供 `mode: 0` 時，建立普通借貸倉位。傳入現有普通倉位的 `positionId` 時，更新其別名。`positionId` 不可為空字串。
+
+> 權限: "現貨"<br/>
+> UID 頻率: 1次/秒
+
+### HTTP 請求
+<APIEndpoint method="POST" url="/v5/crypto-loan-common/loan-position" />
+
+### 請求參數
+
+| 參數 | 是否必需 | 類型 | 說明 |
+|:----- |:------- |:----- |:----- |
+|positionId|false|string|建立倉位時不傳。更新別名時傳入現有普通倉位 ID，不可傳空字串。|
+|mode|條件必填|integer|建立時必填且必須為 `0`。更新時可不傳，若傳入則必須為 `0`。|
+|alias|false|string|可選別名。傳空字串可清除別名；更新時不傳則保留目前別名。|
+
+### 響應參數
+
+| 參數 | 類型 | 說明 |
+|:----- |:----- |:----- |
+|positionId|string|建立或更新的普通倉位 ID。|
+|mode|integer|已儲存的倉位模式，目前普通倉位為 `0`。|
+|alias|string|已儲存的倉位別名。|
+
+### 錯誤碼
+
+| 錯誤碼 | 描述 |
+|:----- |:----- |
+|148050|已達普通借貸倉位數量上限。|
+|148051|此帳戶不支援建立額外借貸倉位。|
+|148052|帳戶站點與請求站點不匹配。|
+
+### 請求示例
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+POST /v5/crypto-loan-common/loan-position HTTP/1.1
+Host: api-testnet.bybit.com
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1678886400000
+X-BAPI-RECV-WINDOW: 5000
+Content-Type: application/json
+Content-Length: 46
+
+{
+    "mode": 0,
+    "alias": "BTC position"
+}
+```
+
+</TabItem>
+</Tabs>
+
+更新別名時，請求內容如下；傳入 `"alias": ""` 可清除別名。
+
+```json
+{
+    "positionId": "1",
+    "alias": "Long-term position"
+}
+```
+
+### 響應示例
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "positionId": "1",
+        "mode": 0,
+        "alias": "BTC position"
+    },
+    "retExtInfo": {},
+    "time": 1678886400000
+}
+```
