@@ -14,8 +14,7 @@ Limit order: `orderType`=_Limit_, it is necessary to specify order qty and price
 `GTC`<br/>
 `IOC`<br/>
 `FOK`<br/>
-`PostOnly`: If the order would be filled immediately when submitted, it will be **cancelled**. The purpose of this is to protect your order during the submission process. If the matching system cannot entrust the order to the order book due to price changes on the market, it will be cancelled.<br/>
-`RPI`: Retail Price Improvement order. Assigned market maker can place this kind of order, and it is a post only order, only match with the order from Web or APP.
+`PostOnly`: If the order would be filled immediately when submitted, it will be **cancelled**. The purpose of this is to protect your order during the submission process. If the matching system cannot entrust the order to the order book due to price changes on the market, it will be cancelled.
 
 - **How to create a conditional order:**<br/>
 When submitting an order, if `triggerPrice` is set, the order will be automatically converted into a conditional order. In addition, the conditional order does not occupy the margin. If the margin is insufficient after the conditional order is triggered, the order will be cancelled.
@@ -32,7 +31,7 @@ active order is successfully created, we will send the unique order ID in the sy
 ID to cancel active orders, and if both orderId and orderLinkId are entered in the parameter input, Bybit will prioritize the orderId to process the corresponding order. Meanwhile, your customized order ID should be no longer than 36 characters and should be **unique**.
 
 - **Open orders up limit:**<br/>
-**Perps & Futures:** <br/>a) Each account can hold a maximum of _500_ **active** orders simultaneously **per symbol.**<br/> b) **conditional** orders: each account can hold a maximum of **10 active orders** simultaneously **per symbol**. <br/>
+**Perps & Futures:** <br/>a) Each account can hold a maximum of _500_ **active** orders, including orders in the speedbump simultaneously **per symbol.**<br/> b) **conditional** orders: each account can hold a maximum of **10 active orders** simultaneously **per symbol**. <br/>
 **Spot:** 500 orders in total, including a maximum of 30 open TP/SL orders, a maximum of 30 open conditional orders for each symbol per account<br/>
 **Option:** a maximum of 50 open orders in the coin dimension by default. 
 
@@ -60,7 +59,7 @@ If reduceOnly=true and order qty > max order qty, the order will automatically b
 |[orderType](../enum#ordertype) |**true** |string |`Market`, `Limit`|
 |qty |**true** |string |Order quantity <ul><li>Spot: Market Buy order by value by default, you can set `marketUnit` field to choose order by value or qty for market orders</li><li>Perps, Futures & Option: always order by qty</li><li>Perps & Futures: if you pass `qty`="0" and specify `reduceOnly`=true&`closeOnTrigger`=true, you can close the position up to `maxMktOrderQty` or `maxOrderQty` shown on [Get Instruments Info](../market/instrument#) of current symbol</li></ul>|
 |marketUnit |false |string |Select the unit for `qty` when create **Spot market** orders<ul><li>`baseCoin`: for example, buy BTCUSDT, then "qty" unit is BTC</li><li>`quoteCoin`: for example, sell BTCUSDT, then "qty" unit is USDT</li></ul>|
-|rpiTakerAccess |false |boolean |`true`: Your order will be eligible to match against RPI quotes, `false`: not eligible. Supported order combinations: (1) `orderType=Market`; (2) `orderType=Limit` with `timeInForce=IOC` or `FOK`. Please read the [RPI taker feature](https://announcements.bybit.com/en/article/rpi-liquidity-now-available-to-api-taker-orders-bltb943887bfa4c4d17/)|
+|rpiTakerAccess |false |boolean |**Deprecated**|
 |slippageToleranceType |false |string |Slippage tolerance Type for **market order**, `TickSize`, `Percent`<ul><li>take profit, stoploss, conditional orders are not supported</li><li><b>TickSize</b>: <br/>the highest price of Buy order = ask1 + <code>slippageTolerance</code> x tickSize; <br/>the lowest price of Sell order = bid1 - <code>slippageTolerance</code> x tickSize</li><li><b>Percent</b>: <br/>the highest price of Buy order = ask1 x (1 + <code>slippageTolerance</code> x 0.01); <br/>the lowest price of Sell order = bid1 x (1 - `slippageTolerance` x 0.01)</li><li>Learn more about slippage tolerance in the [help centre](https://www.bybit.com/en/help-center/article/Market-Order-with-Slippage-Tolerance)</li></ul>|
 |slippageTolerance |false |string |Slippage tolerance value <ul><li>`TickSize`: range is [1, 10000], integer only</li><li>`Percent`: range is [0.01, 10], up to 2 decimals</li></ul>|
 |price |false |string |Order price <ul><li>Market order will ignore this field</li><li>Please check the min price and price precision from [instrument info](../market/instrument#response-parameters) endpoint</li><li>If you have position, price needs to be better than liquidation price</li></ul> |

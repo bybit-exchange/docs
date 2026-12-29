@@ -18,9 +18,9 @@ sidebar_position: 5
 |itemsData |**true** |array&lt;object&gt; |各材料的提交內容，每個材料一個元素 |
 |> documentCode |**true** |string |材料編碼，與詳情接口返回的 `documentCode` 一致 |
 |> resources |條件 |array&lt;object&gt; |文件資源列表，`styleBox` 為 `UPLOAD` / `MIXUPLOAD` 時使用 |
-|>> resourceId |**true** |string |文件上傳成功後返回的資源 ID |
+|>> resourceId |**true** |string |文件上傳成功後返回的資源 ID。 `resourceId` 不可重複使用。 |
 |>> [fileType](../enum#tm-onchain-filetype) |**true** |string |文件類型：`fiat-image` / `fiat-pdf` / `fiat-video` |
-|> content |條件 |string |文本內容或單選值，`styleBox` 為 `INPUT` / `SINGLEINPUT` / `SELECT` / `RADIO` / `DATEPICKER` / `COUNTRYNAME` 時使用 |
+|> content |條件 |string |文本內容或單選值|
 |> mulContent |條件 |array&lt;string&gt; |多選值列表，`styleBox` 為 `CHECKBOX` 時使用 |
 |> detailContent |條件 |string |選項的附加說明，所選選項要求補充說明時必填 |
 
@@ -58,7 +58,7 @@ Content-Type: application/json
         },
         {
             "documentCode": "OnchainWithdrawPurpose",
-            "content": "investment"
+            "content": "2"
         },
         {
             "documentCode": "OnchainTransactionDescription",
