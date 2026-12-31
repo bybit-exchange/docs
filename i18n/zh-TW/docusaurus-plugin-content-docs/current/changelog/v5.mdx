@@ -4,13 +4,18 @@ title: V5
 
 import '/src/css/changelog.css';
 
+## 2026-12-31
+### REST API
+- [查詢歷史訂單](../v5/order/order-list) [更新]
+    - 新增響應字段 `optionTaxMarkupFee`：期權訂單的稅費加價金額，以十進位字串表示。僅在 `category=option` 且有稅費加價紀錄時返回；若記錄的金額為零，則返回 `"0"`。
+- [查詢成交紀錄](../v5/order/execution) [更新]
+    - 新增響應字段 `optionTaxMarkupFee`：期權成交的稅費加價金額，以十進位字串表示。僅在 `category=option` 且有稅費加價紀錄時返回；若記錄的金額為零，則返回 `"0"`。
+
 ## 2026-12-29
 - 下線RPI報單能力
 - 選中的tradfi perp開啟PLP
 
 ### REST API
-- [查詢歷史訂單](../v5/order/order-list) [更新]
-    - 新增響應字段 `optionTaxMarkupFee`：期權訂單的稅費加價金額，以十進位字串表示。僅在 `category=option` 且有稅費加價紀錄時返回；若記錄的金額為零，則返回 `"0"`。
 - [查詢返佣信息](../v5/broker/exchange-broker/exchange-earning) [更新]
     - 新增響應字段 `details.taxMarkupEarning`：為稅款繳納而收取的金額（僅適用於期權）。
     - 明確 `details.earning` 已包含 `taxMarkupEarning`，請勿重複加總。
