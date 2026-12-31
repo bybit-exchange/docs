@@ -14,8 +14,7 @@ sidebar_position: 1
 `GTC` 一直有效至取消<br/>
 `IOC` 立即成交或取消<br/>
 `FOK` 完全成交或取消<br/>
-`PostOnly`: 被動委托類型，如果該訂單在提交時會被立即執行成交，它將被**取消**. 這樣做的目的是為了保護您的訂單在提交的過程中，如果因為場內的價格變化，而撮合系統無法委託該筆訂單到訂單簿，因此會被取消。針對 PostOnly 訂單類型，單筆訂單可提交的數量比其他類型的訂單更多，請參考該[接口](../market/instrument#)中的`lotSizeFilter > postOnlyMaxOrderQty`參數.<br/>
-`RPI`: 提升零售訂單價格流動訂單; 指定做市商允許下此類訂單; 本身具有post only屬性, 但是此訂單僅和來自網頁或者APP端的訂單成交
+`PostOnly`: 被動委托類型，如果該訂單在提交時會被立即執行成交，它將被**取消**. 這樣做的目的是為了保護您的訂單在提交的過程中，如果因為場內的價格變化，而撮合系統無法委託該筆訂單到訂單簿，因此會被取消。針對 PostOnly 訂單類型，單筆訂單可提交的數量比其他類型的訂單更多，請參考該[接口](../market/instrument#)中的`lotSizeFilter > postOnlyMaxOrderQty`參數.
 
 - **如何創建條件單:**<br/>
 在提交訂單時，如果設置了**triggerPrice**，則該訂單會自動轉為條件單。另外條件單不佔用保證金，如果條件單觸發後，保證金不足，則該筆訂單會被取消。
@@ -29,7 +28,7 @@ sidebar_position: 1
 - **用戶自定義訂單Id**: 最大長度不超過36個字符且唯一。您可以自定義設置的订单ID(`orderLinkId`)，我们会为您关联到Bybit系统的唯一订单ID，并把唯一订单ID在活动委托创建成功后一并返回给您（包括Websocket），您可以使用 Bybit 的订单ID 和 orderLinkId 去獲取和取消訂單，如果在參數輸入中同時輸入 orderId 和 orderLinkId，Bybit 會優先以 orderId 為准來處理對應訂單.
 
 - **訂單持有上限:**<br/>
-**期貨:** 單個账户针对合约可持有每个 symbol 最多可同时持有500个普通活动订单。針對**條件單**，單個帳戶針對合約可持有每個 symbol 最多同時持有 **10** 個條件單<br/>
+**期貨:** 單個账户针对合约可持有每个 symbol 最多可同时持有500个普通活动订单，包括speedbump在途訂單。針對**條件單**，單個帳戶針對合約可持有每個 symbol 最多同時持有 **10** 個條件單<br/>
 **現貨:** 單帳戶單交易對: 總計支持500個掛單，包括最多持有30個止盈止損委託單和30個條件單委託單<br/>
 **期權:** 單帳戶單幣種維度默認最多可持有50個委託單
 
@@ -57,7 +56,7 @@ Bybit 將針對您的 API 請求進行統計監控，當單日 (UTC 0点 - UTC 2
 |[orderType](../enum#ordertype) |**true** |string |訂單類型. `Market`, `Limit`|
 |qty |**true** |string |訂單數量 <ul><li>現貨: 可以通過設置`marketUnit`來表示市價單qty的單位, 市價買單默認是`quoteCoin`, 市價賣單默認是`baseCoin`</li><li>期貨和期權: 總是以base coin作為qty的單位</li><li>期貨: 如果傳入`qty`="0"以及`reduceOnly`="true", 則可以平掉對應合約可達單個訂單允許的最大qty的倉位, 參照[查詢可交易產品的規格信息](../market/instrument#)接口裡的字段`maxMktOrderQty`或者`maxOrderQty`</li></ul>|
 |marketUnit |false |string |**現貨交易**創建市價單時給入參`qty`指定的單位, 支持orderFilter=Order, tpslOrder 和 StopOrder<ul><li>`baseCoin`: 比如, 買BTCUSDT, 則"qty"的單位是BTC</li><li>`quoteCoin`: 比如, 賣BTCUSDT, 則"qty"的單位是USDT</li></ul>|
-|rpiTakerAccess |false |boolean |`true`: 您的訂單可以和RPI報價撮合, `false`: 不能和RPI報價撮合. 支持的訂單組合：(1) `orderType=Market`；(2) `orderType=Limit` 且 `timeInForce=IOC` 或 `FOK`。請先仔細閱讀[RPI Taker](https://announcements.bybit.com/en/article/rpi-liquidity-now-available-to-api-taker-orders-bltb943887bfa4c4d17/)的特性|
+|rpiTakerAccess |false |boolean |**已廢棄**|
 |slippageToleranceType |false |string |市價單滑點容差類型, `TickSize`, `Percent`<ul><li>不支持止盈止損、條件單</li><li><b>TickSize</b>: <br/>限制買單最高價格 = ask1 + <code>slippageTolerance</code> x tickSize; <br/>限制賣單最低價格 = bid1 - <code>slippageTolerance</code> x tickSize</li><li><b>Percent</b>: <br/>限制買單最高價格 = ask1 x (1 + <code>slippageTolerance</code> x 0.01); <br/>限制賣單最低價格 = bid1 x (1 - `slippageTolerance` x 0.01)</li></ul>|
 |slippageTolerance |false |string |滑點容差數值 <ul><li>`TickSize`: 範圍是[1, 10000], 僅整數</li><li>`Percent`: 範圍是[0.01, 10], 最多2位小數</li></ul>|
 |price |false |string |訂單價格. <ul><li>市價單將會忽視該字段</li><li>請通過該[接口](../market/instrument#response-parameters)確認最低價格和精度要求</li><li>如果有持倉, 確保價格優於強平價格</li></ul>|

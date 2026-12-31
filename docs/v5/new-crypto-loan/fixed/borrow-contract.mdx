@@ -10,33 +10,37 @@ sidebar_position: 7
 <APIEndpoint method="GET" url="/v5/crypto-loan-fixed/borrow-contract-info" />
 
 ### Request Parameters
+Pass these parameters in the URL query string.
+
 | Parameter | Required | Type | Comments|
 |:----- |:-------|:-----|------ |
+|positionId|false|string|Position ID. Omit or pass an empty string to query all positions, including normal and E-Mode positions.|
 |orderId|false|string|Loan order ID|
 |loanId|false|string|Loan ID|
 |orderCurrency|false|string|Loan coin name|
 |term |false |string|Fixed term `7`: 7 days; `14`: 14 days; `30`: 30 days; `90`: 90 days; `180`: 180 days|
-|limit |false |string |Limit for data size per page. [`1`, `100`]. Default: `10`|
-|cursor |false |string |Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of the result set|
+|limit |false |integer|Limit for data size per page. [`1`, `100`]. Default: `10`|
+|cursor |false |long|Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of the result set|
 
 ### Response Parameters
 | Parameter | Type | Comments|
 |:----- |:-----|----- |
 |list|array|Object|
-|> annualRate|string |Annual rate for the borrowing|
-|> autoRepay|string |Deprecated. `"true"`: enable auto repay, default; `"false"`: disable auto repay|
+|> positionId|string|Position ID saved on this record. Each item reports its own position when querying all positions.|
+|> annualRate|string |Annual interest rate as a decimal string.|
+|> autoRepay|string |Deprecated. `"true"` when repayType is `1`; `"false"` otherwise.|
 |> borrowCurrency|string |Loan coin|
-|> borrowTime|string |Loan order timestamp|
-|> interestPaid|string |Paid interest|
+|> borrowTime|string |Contract creation time in Unix milliseconds, encoded as a string.|
+|> interestPaid|string |Interest amount recorded on the contract, in the borrowed currency.|
 |> loanId|string |Loan contract ID|
 |> orderId|string |Loan order ID|
-|> repaymentTime|string |Time to repay|
-|> residualPenaltyInterest|string |Unpaid interest|
-|> residualPrincipal|string |Unpaid principal|
-|> status|integer |Loan order status `1`: unrepaid; `2`: fully repaid; `3`: overdue|
+|> repaymentTime|string |Contract due time in Unix milliseconds, encoded as a string.|
+|> residualPenaltyInterest|string |Remaining unpaid penalty interest in the borrowed currency.|
+|> residualPrincipal|string |Remaining unpaid principal in the borrowed currency.|
+|> status|integer |Contract status: `0`: other; `1`: borrowing; `2`: repaid or liquidated; `3`: overdue.|
 |> term|string |Fixed term `7`: 7 days; `14`: 14 days; `30`: 30 days; `90`: 90 days; `180`: 180 days|
-|> repayType |string |`1`:Auto Repayment; `2`:Transfer to flexible loan; `0`: No Automatic Repayment. Compatible with existing orders;|
-|nextPageCursor |string |Refer to the `cursor` request parameter |
+|> repayType |string |Repayment setting: `0`: none; `1`: automatic repayment; `2`: transfer to flexible loan.|
+|nextPageCursor |string |Cursor for the next request. Empty for an exact orderId query or an empty result.|
 
 ### Request Example
 
@@ -44,7 +48,7 @@ sidebar_position: 7
 <TabItem value="http" label="HTTP">
 
 ```http
-GET /v5/crypto-loan-fixed/borrow-contract-info?orderCurrency=ETH HTTP/1.1
+GET /v5/crypto-loan-fixed/borrow-contract-info?orderCurrency=ETH&positionId=1 HTTP/1.1
 Host: api-testnet.bybit.com
 X-BAPI-SIGN: XXXXXX
 X-BAPI-API-KEY: XXXXXX
@@ -63,7 +67,8 @@ session = HTTP(
     api_secret="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
 )
 print(session.get_borrowing_contract_info_fixed_crypto_loan(
-    collateralCurrency="ETH",
+    positionId="1",
+    orderCurrency="ETH",
 ))
 ```
 
@@ -99,7 +104,8 @@ print(session.get_borrowing_contract_info_fixed_crypto_loan(
                 "residualPenaltyInterest": "0",
                 "residualPrincipal": "1.4",
                 "status": 1,
-                "term": "30"
+                "term": "30",
+                "positionId": "1"
             },
             {
                 "annualRate": "0.022",
@@ -114,7 +120,8 @@ print(session.get_borrowing_contract_info_fixed_crypto_loan(
                 "residualPenaltyInterest": "0",
                 "residualPrincipal": "0.1",
                 "status": 1,
-                "term": "30"
+                "term": "30",
+                "positionId": "1"
             }
         ],
         "nextPageCursor": "568"

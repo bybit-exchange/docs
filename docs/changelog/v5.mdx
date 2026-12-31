@@ -4,10 +4,120 @@ title: V5
 
 import '/src/css/changelog.css';
 
+## 2026-12-31
+### REST API
+- [Get Order History](../v5/order/order-list) [UPDATE]
+    - Add response field `optionTaxMarkupFee`: option order tax markup fee amount as a decimal string. Returned only for `category=option` when a tax markup fee is recorded; a recorded zero amount is returned as `"0"`.
+- [Get Trade History](../v5/order/execution) [UPDATE]
+    - Add response field `optionTaxMarkupFee`: tax markup fee for this option execution as a decimal string. Returned only for `category=option` when a tax markup fee is recorded; a recorded zero amount is returned as `"0"`.
+
+## 2026-12-29
+- RPI feature, deprecated
+- PLP is instroduced for selected tradfi perps
+
+### REST API
+- [Get Earning](../v5/broker/exchange-broker/exchange-earning) [UPDATE]
+    - Add response field `details.taxMarkupEarning`: amount collected for tax remittance (Options only).
+    - Clarify that `details.earning` already includes `taxMarkupEarning`. Do not add it again.
+
+### Websocket API
+- [Execution](../v5/websocket/private/execution) [UPDATE]
+    - Add response field `optionTaxMarkupFee`: option execution tax markup fee amount as a decimal string. Valid only for `category=option`; a zero amount is returned as `"0"`.
+
+## 2026-12-24
+### REST API
+- [Get Order History](../v5/order/order-list) [UPDATE]
+    - Add a new response field `isPLP`
+
+- [Get Open & Closed Orders](../v5/order/open-order) [UPDATE]
+    - Add a new response field `isPLP`
+
+- [Get Instruments Info](../v5/market/instrument) [UPDATE]
+    - Add a new response field `isPLP` & `speedBumpMs`
+
+- [Get Account Instruments Info](../v5/account/instrument) [UPDATE]
+    - Add a new response field `isPLP` & `speedBumpMs`
+
+### Websocket API
+- [Order](../v5/websocket/private/order) [UPDATE]
+    - Add a new response field `isPlp`
+
+## 2026-12-18
+### REST API
+
+- [Create or Update Normal Loan Position](../v5/new-crypto-loan/loan-position) [NEW]
+    - Add `POST /v5/crypto-loan-common/loan-position` to create a normal loan position with `mode=0` or update an existing position's alias. An empty `positionId` is invalid; an empty `alias` clears the alias.
+- [Get Normal Loan Position List](../v5/new-crypto-loan/loan-position-list) [NEW]
+    - Add `GET /v5/crypto-loan-common/loan-position-list` to query active normal positions, including positions with zero LTV. Omit `positionId` or pass an empty string to query all active normal positions.
+- [Get Supply Position](../v5/new-crypto-loan/supply-position) [NEW]
+    - Add `GET /v5/crypto-loan-common/supply-position` to query supply assets aggregated by currency and the total supply value in USD.
+- [Adjust Collateral Amount](../v5/new-crypto-loan/adjust-collateral) [UPDATE]
+    - Add optional request parameter `positionId`. Omit it or pass an empty string to use the default normal position (`1`).
+- [Obtain Max Loan Amount](../v5/new-crypto-loan/max-loan-amt) [UPDATE]
+    - Add optional request parameter `positionId`. Omit it or pass an empty string to use the default normal position (`1`).
+- [Get Max. Allowed Collateral Reduction Amount](../v5/new-crypto-loan/reduce-max-collateral-amt) [UPDATE]
+    - Add optional query parameter `positionId`. Omit it or pass an empty string to use the default normal position (`1`).
+- [Get Crypto Loan Position](../v5/new-crypto-loan/crypto-loan-position) [UPDATE]
+    - Add optional query parameter `positionId`, defaulting to the normal position (`1`) when omitted or empty.
+    - Add response fields `alias`, `marginCallLTV`, `delayedLiqLTV`, `liqLTV`, `delayedLiqTime`, and `eMode`.
+- [Get Collateral Adjustment History](../v5/new-crypto-loan/ltv-adjust-history) [UPDATE]
+    - Add optional query parameter `positionId`. Omit it or pass an empty string to query all normal and E-Mode positions. Each response item includes its own `positionId`.
+- [Borrow (Fixed Loan)](../v5/new-crypto-loan/fixed/borrow) [UPDATE]
+    - Add optional request parameter `positionId`. Omit it or pass an empty string to use the default normal position (`1`).
+- [Repay (Fixed Loan)](../v5/new-crypto-loan/fixed/repay) [UPDATE]
+    - Add optional request parameter `positionId`. Omit it or pass an empty string to use the default normal position (`1`).
+- [Collateral Repayment (Fixed Loan)](../v5/new-crypto-loan/fixed/repay-collateral) [UPDATE]
+    - Add optional request parameter `positionId`. Omit it or pass an empty string to use the default normal position (`1`).
+- [Get Borrow Contract Info](../v5/new-crypto-loan/fixed/borrow-contract) [UPDATE]
+    - Add optional query parameter `positionId`. Omit it or pass an empty string to query all normal and E-Mode positions. Each contract includes its own `positionId`.
+    - Clarify contract field descriptions and pagination: `nextPageCursor` is empty for an exact `orderId` query or an empty result.
+- [Get Borrow Order Info](../v5/new-crypto-loan/fixed/borrow-order) [UPDATE]
+    - Add optional query parameter `positionId`. Omit it or pass an empty string to query all normal and E-Mode positions. Each order includes its own `positionId`.
+- [Get Repayment History (Fixed Loan)](../v5/new-crypto-loan/fixed/repay-history) [UPDATE]
+    - Add optional query parameter `positionId`. Omit it or pass an empty string to query all normal and E-Mode positions. Add `positionId` to each repayment order and its contract-level `details` items.
+    - Clarify repayment amounts, statuses, and types. `nextPageCursor` is the last returned repayment order ID; it is empty for an exact `repayId` query or an empty result.
+- [Borrow (Flexible Loan)](../v5/new-crypto-loan/flexible/borrow) [UPDATE]
+    - Add optional request parameter `positionId`. Omit it or pass an empty string to use the default normal position (`1`).
+- [Repay (Flexible Loan)](../v5/new-crypto-loan/flexible/repay) [UPDATE]
+    - Add optional request parameter `positionId`. Omit it or pass an empty string to use the default normal position (`1`).
+- [Collateral Repayment (Flexible Loan)](../v5/new-crypto-loan/flexible/repay-collateral) [UPDATE]
+    - Add optional request parameter `positionId`. Omit it or pass an empty string to use the default normal position (`1`).
+- [Get Borrowing History (Flexible Loan)](../v5/new-crypto-loan/flexible/loan-orders) [UPDATE]
+    - Add optional query parameter `positionId`. Omit it or pass an empty string to query all normal and E-Mode positions. Each response item includes its own `positionId`.
+- [Get Flexible Loans](../v5/new-crypto-loan/flexible/unpaid-loan-order) [UPDATE]
+    - Add optional query parameter `positionId`. Omit it or pass an empty string to query all normal and E-Mode positions. Each response item includes its own `positionId`.
+- [Get Repayment History (Flexible Loan)](../v5/new-crypto-loan/flexible/repay-orders) [UPDATE]
+    - Add optional query parameter `positionId`. Omit it or pass an empty string to query all normal and E-Mode positions. Each response item includes its own `positionId`.
+- [Error Codes](../v5/error#crypto-loan-new) [UPDATE]
+    - Add `148050`: normal loan position limit reached; `148051`: additional positions unavailable for the account; `148052`: account site does not match request site; `148053`: collateral already used in another loan position.
+    - `148052` applies to position creation/update, fixed and flexible borrowing, and [Supply](../v5/new-crypto-loan/fixed/supply). `148053` applies to collateral adjustment, fixed and flexible borrowing, and [Renew](../v5/new-crypto-loan/fixed/renew).
+
+## 2026-12-17
+### REST API
+- [Get Hourly Liquidity Performance](../v5/institution/liquidity/performance) [NEW]
+    - Add `GET /v5/ins/liquidity/performance` to query hourly liquidity metrics for an institutional assessment target.
+
+## 2026-12-15
+### REST API
+- [Get Instruments Info](../v5/market/instrument) [UPDATE]
+    - Add response field `priceFilter.tickSizeStep` for `category=option`, including `min`, `max`, and `tickSize`.
+
 ## 2026-12-11
 ### Websocket API
 - [SBE Market Data](../v5/sbe/sbe-basic-info#market-data-limit) [UPDATE]
     - Singapore dedicated MMWS hosts have been taken offline. SBE connection limits now apply to Tokyo dedicated MMWS hosts only.
+
+## 2026-12-10
+- primary-ws host stops "/v5/public/*" connection [UPDATE]
+
+- [Get Bybit Server Time](../v5/market/time) [UPDATE]
+    - Add a new response field `timeMicro`
+
+- [Withdraw](../v5/asset/withdraw) [UPDATE]
+    - Remove the request field `beneficiary` & `transactionPurpose`, please always use `questionnaire` for travel rule
+
+- [Questionnaire - Brazil](../v5/asset/withdraw/questionnaire-brz) [NEW]
+    - Add an isolated page of travel rule questionnaire for Brazil international account & Bybit global kyc=BRA users
 
 ## 2026-12-07
 ### REST API
@@ -1186,7 +1296,7 @@ import '/src/css/changelog.css';
 
 ## 2025-09-18
 ### REST API
-- [Get RPI Orderbook](../v5/market/rpi-orderbook) [NEW]
+- [Get RPI Orderbook](../v5/abandon/rpi-orderbook) [NEW]
 - [Get Open & Closed Orders](../v5/order/open-order) [UPDATE]
     - Add a new response field `cumFeeDetail` to return trading fee details instead of `cumExecFee`
 - [Get Order History](../v5/order/order-list) [UPDATE]
@@ -1306,7 +1416,7 @@ import '/src/css/changelog.css';
     - Add new enum "VAT" for `extraFees` field for ARE VAT tax
 
 ### Websocket API
-- [RPI Orderbook](../v5/websocket/public/orderbook-rpi) [UPDATE]
+- [RPI Orderbook](../v5/abandon/orderbook-rpi) [UPDATE]
     - Support Perpetual & Futures
 
 ## 2025-07-17
@@ -1321,7 +1431,7 @@ import '/src/css/changelog.css';
 
 ## 2025-07-15
 ### Websocket API
-- [RPI Orderbook](../v5/websocket/public/orderbook-rpi) [NEW]
+- [RPI Orderbook](../v5/abandon/orderbook-rpi) [NEW]
     - Add new topic to push the orderbook feed with RPI quote
 
 ## 2025-07-08

@@ -1,0 +1,58 @@
+---
+title: Get Supply Position
+sidebar_label: Get Supply Position
+sidebar_position: 9
+---
+Returns supply assets aggregated by currency for the current user. When no supply assets exist, returns an empty `supplyList` and `totalSupply` of `"0"`.
+
+> Permission: "Spot trade"<br/>
+> UID rate limit: 5 req / second
+
+### HTTP Request
+<APIEndpoint method="GET" url="/v5/crypto-loan-common/supply-position" />
+
+### Request Parameters
+
+None
+
+### Response Parameters
+
+| Parameter | Type | Comments |
+|:----- |:----- |:----- |
+|supplyList|array|Supplied currencies for this user.|
+|> currency|string|Supplied currency.|
+|> amount|string|Supplied amount in the currency.|
+|> amountUSD|string|Supplied amount converted to USD.|
+|totalSupply|string|Total supply value in USD.|
+
+### Request Example
+
+<Tabs groupId="programming-languages">
+<TabItem value="http" label="HTTP">
+
+```http
+GET /v5/crypto-loan-common/supply-position HTTP/1.1
+Host: api-testnet.bybit.com
+X-BAPI-SIGN: XXXXXX
+X-BAPI-API-KEY: XXXXXX
+X-BAPI-TIMESTAMP: 1678886400000
+X-BAPI-RECV-WINDOW: 5000
+```
+
+</TabItem>
+</Tabs>
+
+### Response Example
+
+```json
+{
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+        "supplyList": [],
+        "totalSupply": "0"
+    },
+    "retExtInfo": {},
+    "time": 1678886400000
+}
+```

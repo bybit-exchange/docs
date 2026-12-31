@@ -17,6 +17,7 @@ sidebar_position: 1
 ### 請求參數
 | 參數 | 是否必需 | 類型 | 說明|
 |:----- |:-------|:-----|------ |
+|positionId|false|string|倉位 ID。不傳或傳空字串時，使用默認普通倉位（`1`）。|
 |loanCurrency |**true** |string |借款幣種名稱|
 |loanAmount |**true** |string |借款金額|
 |collateralList |false |array&lt;object&gt; |抵押幣種清單，最多支持放入 100 種幣種|
@@ -27,6 +28,13 @@ sidebar_position: 1
 | 參數 | 類型 | 說明|
 |:----- |:-----|----- |
 |orderId |string |借款單ID|
+
+### 錯誤碼
+
+| 錯誤碼 | 描述 |
+|:----- |:----- |
+|148052|帳戶站點與請求站點不匹配。|
+|148053|此抵押資產已用於另一個借貸倉位。|
 
 ### 請求示例
 
@@ -41,9 +49,10 @@ X-BAPI-API-KEY: XXXXXX
 X-BAPI-TIMESTAMP: 1752569210041
 X-BAPI-RECV-WINDOW: 5000
 Content-Type: application/json
-Content-Length: 244
+Content-Length: 267
 
 {
+    "positionId": "1",
     "loanCurrency": "BTC",
     "loanAmount": "0.1",
     "collateralList": [
@@ -70,6 +79,7 @@ session = HTTP(
     api_secret="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
 )
 print(session.borrow_flexible_crypto_loan(
+    positionId="1",
     loanCurrency="BTC",
     loanAmount="0.1",
     collateralList=[

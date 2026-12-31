@@ -11,14 +11,18 @@ Query for your ongoing loans
 <APIEndpoint method="GET" url="/v5/crypto-loan-flexible/ongoing-coin" />
 
 ### Request Parameters
+Pass these parameters in the URL query string.
+
 | Parameter | Required | Type | Comments|
 |:----- |:-------|:-----|------ |
+|positionId|false|string|Position ID. Omit or pass an empty string to query all positions, including normal and E-Mode positions.|
 |loanCurrency|false|string|Loan coin name|
 
 ### Response Parameters
 | Parameter | Type | Comments|
 |:----- |:-----|----- |
 |list|array|Object|
+|> positionId|string|Position ID saved on this record. Each item reports its own position when querying all positions.|
 |> hourlyInterestRate|string |Latest hourly flexible interest rate|
 |> loanCurrency|string |Loan coin|
 |> totalDebt|string |Unpaid principal and interest|
@@ -31,7 +35,7 @@ Query for your ongoing loans
 <TabItem value="http" label="HTTP">
 
 ```http
-GET /v5/crypto-loan-flexible/ongoing-coin?loanCurrency=BTC HTTP/1.1
+GET /v5/crypto-loan-flexible/ongoing-coin?loanCurrency=BTC&positionId=1 HTTP/1.1
 Host: api-testnet.bybit.com
 X-BAPI-SIGN: XXXXXX
 X-BAPI-API-KEY: XXXXXX
@@ -50,6 +54,7 @@ session = HTTP(
     api_secret="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
 )
 print(session.get_flexible_loans_flexible_crypto_loan(
+    positionId="1",
     loanCurrency="BTC",
 ))
 ```
@@ -78,7 +83,8 @@ print(session.get_flexible_loans_flexible_crypto_loan(
                 "loanCurrency": "ETH",
                 "totalDebt": "0.10000019",
                 "unpaidAmount": "0.1",
-                "unpaidInterest": "0.00000019"
+                "unpaidInterest": "0.00000019",
+                "positionId": "1"
             }
         ]
     },

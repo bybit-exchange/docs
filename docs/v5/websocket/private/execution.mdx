@@ -39,6 +39,7 @@ You may have multiple executions for one order in a single message.
 |> [orderType](../../enum#ordertype) |string |Order type. `Market`,`Limit`|
 |> [stopOrderType](../../enum#stopordertype) |string |Stop order type. If the order is not stop order, any type is not returned|
 |> execFee |string |Executed trading fee. You can get spot fee currency instruction [here](../../enum#spot-fee-currency-instruction)<br/>|
+|> optionTaxMarkupFee |string |Option execution tax markup fee amount as a decimal string, e.g., `"0.12345678"`. Valid only for `category=option`. A zero amount is returned as `"0"`.|
 |> execId |string |Execution ID |
 |> execPrice |string |Execution price |
 |> execQty |string |Execution qty |
@@ -126,6 +127,53 @@ while True:
             "execPnl": "0.05",
             "createType": "CreateByUser",
             "extraFees":[{"feeCoin":"USDT","feeType":"GST","subFeeType":"IND_GST","feeRate":"0.0000675","fee":"0.006403779"}],
+            "feeCurrency": "USDT"
+        }
+    ]
+}
+```
+
+Option execution example:
+
+```json
+{
+    "topic": "execution",
+    "id": "9454643_BTC-30DEC26-50000-C-USDT_87372270853",
+    "creationTime": 1798538114261,
+    "data": [
+        {
+            "category": "option",
+            "symbol": "BTC-30DEC26-50000-C-USDT",
+            "closedSize": "0",
+            "execFee": "0.072",
+            "optionTaxMarkupFee": "0",
+            "execId": "ad653491-3749-5029-8716-1688d2a831b2",
+            "execPrice": "120",
+            "execQty": "0.01",
+            "execType": "Trade",
+            "execValue": "1.2",
+            "feeRate": "0.0003",
+            "tradeIv": "0.545587",
+            "markIv": "0.5478",
+            "blockTradeId": "",
+            "markPrice": "122.11166369",
+            "indexPrice": "48679.01604845",
+            "underlyingPrice": "48693.90399147",
+            "leavesQty": "0",
+            "orderId": "4f7fd68e-1f77-4930-a19d-6ba6ecedd399",
+            "orderLinkId": "13216462667009105052",
+            "orderPrice": "120",
+            "orderQty": "0.01",
+            "orderType": "Limit",
+            "stopOrderType": "UNKNOWN",
+            "side": "Sell",
+            "execTime": "1798538114257",
+            "isLeverage": "0",
+            "isMaker": false,
+            "seq": 87372270853,
+            "marketUnit": "",
+            "execPnl": "0",
+            "extraFees": [],
             "feeCurrency": "USDT"
         }
     ]

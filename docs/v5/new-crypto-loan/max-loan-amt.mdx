@@ -13,6 +13,7 @@ sidebar_position: 5
 ### Request Parameters
 | Parameter | Required | Type | Comments|
 |:----- |:-------|:-----|------ |
+|positionId|false|string|Normal position ID. Omit or pass an empty string to use the default normal position (`1`).|
 |currency |**true** |string |Coin to borrow|
 |collateralList |false |array&lt;object&gt; ||
 |> amount |**true** |string |Collateral amount. Only check funding account balance|
@@ -39,9 +40,10 @@ X-BAPI-API-KEY: XXXXXX
 X-BAPI-TIMESTAMP: 1768532512103
 X-BAPI-RECV-WINDOW: 5000
 Content-Type: application/json
-Content-Length: 208
+Content-Length: 231
 
 {
+    "positionId": "1",
     "currency": "BTC",
     "collateralList": [
         {
@@ -67,6 +69,7 @@ session = HTTP(
     api_secret="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
 )
 print(session.get_max_loan_amount_new_crypto_loan(
+    positionId="1",
     currency="BTC",
     collateralList=[
         {

@@ -11,17 +11,21 @@ Query for your LTV adjustment history.
 <APIEndpoint method="GET" url="/v5/crypto-loan-common/adjustment-history" />
 
 ### Request Parameters
+Pass these parameters in the URL query string.
+
 | Parameter | Required | Type | Comments|
 |:----- |:-------|:-----|------ |
-|adjustId|false|string|Collateral adjustment transaction ID|
+|positionId|false|string|Position ID. Omit or pass an empty string to query all positions, including normal and E-Mode positions.|
+|adjustId|false|long|Specific adjustment ID. When provided, returns only this adjustment without pagination; otherwise returns matching adjustments with pagination.|
 |collateralCurrency|false|string|Collateral coin name|
-|limit |false |string |Limit for data size per page. [`1`, `100`]. Default: `10`|
-|cursor |false |string |Cursor. Use the `nextPageCursor` token from the response to retrieve the next page of the result set|
+|limit |false |integer|Records per page. Default and maximum depend on server configuration. Recommended: `20`–`50`.|
+|cursor |false |long|Pagination cursor (adjustId). Use the previous nextPageCursor; omit or pass `0` for the first page.|
 
 ### Response Parameters
 | Parameter | Type | Comments|
 |:----- |:-----|----- |
 |list|array|Object|
+|> positionId|string|Position ID saved on this record. Each item reports its own position when querying all positions.|
 |> collateralCurrency|string |Collateral coin|
 |> amount|string |amount|
 |> adjustId|long|Collateral adjustment transaction ID|
@@ -38,7 +42,7 @@ Query for your LTV adjustment history.
 <TabItem value="http" label="HTTP">
 
 ```http
-GET /v5/crypto-loan-common/adjustment-history?limit=2&collateralCurrency=BTC HTTP/1.1
+GET /v5/crypto-loan-common/adjustment-history?limit=2&collateralCurrency=BTC&positionId=1 HTTP/1.1
 Host: api-testnet.bybit.com
 X-BAPI-SIGN: XXXXXX
 X-BAPI-API-KEY: XXXXXX
@@ -57,7 +61,8 @@ session = HTTP(
     api_secret="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
 )
 print(session.get_ltv_adjustment_history_new_crypto_loan(
-    limit="2",
+    positionId="1",
+    limit=2,
     collateralCurrency="BTC",
 ))
 ```
@@ -89,7 +94,8 @@ print(session.get_ltv_adjustment_history_new_crypto_loan(
                 "collateralCurrency": "BTC",
                 "direction": 1,
                 "preLTV": "0.524602",
-                "status": 1
+                "status": 1,
+                "positionId": "1"
             },
             {
                 "adjustId": 27491,
@@ -99,7 +105,8 @@ print(session.get_ltv_adjustment_history_new_crypto_loan(
                 "collateralCurrency": "BTC",
                 "direction": 1,
                 "preLTV": "0.372314",
-                "status": 1
+                "status": 1,
+                "positionId": "1"
             }
         ],
         "nextPageCursor": "27491"

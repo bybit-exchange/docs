@@ -19,6 +19,7 @@ Fully or partially repay a loan. If interest is due, that is paid off first, wit
 ### Request Parameters
 | Parameter | Required | Type | Comments|
 |:----- |:-------|:-----|------ |
+|positionId|false|string|Position ID. Omit or pass an empty string to use the default normal position (`1`).|
 |loanCurrency |**true** |string |Loan coin name|
 |amount |**true** |string |Amount to repay|
 
@@ -40,9 +41,10 @@ X-BAPI-API-KEY: XXXXXX
 X-BAPI-TIMESTAMP: 1752569628364
 X-BAPI-RECV-WINDOW: 5000
 Content-Type: application/json
-Content-Length: 52
+Content-Length: 75
 
 {
+    "positionId": "1",
     "loanCurrency": "BTC",
     "amount": "0.005"
 }
@@ -59,8 +61,9 @@ session = HTTP(
     api_secret="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
 )
 print(session.repay_flexible_crypto_loan(
+    positionId="1",
     loanCurrency="BTC",
-    loanAmount="0.005",
+    amount="0.005",
 ))
 ```
 

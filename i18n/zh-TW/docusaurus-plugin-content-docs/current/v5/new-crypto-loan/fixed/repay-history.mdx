@@ -10,28 +10,33 @@ sidebar_position: 12
 <APIEndpoint method="GET" url="/v5/crypto-loan-fixed/repayment-history" />
 
 ### 請求參數
+透過 URL 查詢參數傳遞。
+
 | 參數 | 是否必需 | 類型 | 說明|
 |:----- |:-------|:-----|------ |
+|positionId|false|string|倉位 ID。不傳或傳空字串時，查詢所有倉位，包括普通倉位和 E-Mode 倉位。|
 |repayId|false|string|還款訂單ID|
 |loanCurrency|false|string|借款幣種|
-|limit |false |string |每頁數量限制. [`1`, `100`]. 默認: `10`|
-|cursor |false |string |游標，用於分頁|
+|limit |false |integer|每頁數量限制. [`1`, `100`]. 默認: `10`|
+|cursor |false |long|游標，用於分頁|
 
 ### 響應參數
 | 參數 | 類型 | 說明|
 |:----- |:-----|----- |
 |list|array|Object|
-|> details|array |Object|
+|> positionId|string|此記錄所屬的倉位 ID。查詢所有倉位時，每筆記錄返回其自身的倉位 ID。|
+|> details|array|此還款訂單的合同級還款明細。|
+|>> positionId|string|此合同還款明細記錄的風險倉位 ID。|
 |>> loanCurrency|string |借款幣種名稱|
-|>> repayAmount|long |還款金額|
+|>> repayAmount|string|此合同明細的還款金額，以還款幣種計價。|
 |>> loanId|string |借款合約 ID。一筆還款可能涉及多個借款合約。|
 |> loanCurrency|string |借款幣種名稱|
-|> repayAmount|long |還款金額|
+|> repayAmount|string|此還款訂單記錄的總金額，以還款幣種計價。|
 |> repayId|string |還款訂單 ID|
-|> repayStatus|integer |狀態，`1`: 成功；`2`: 處理中；`3`: 失敗|
-|> repayTime|long |還款時間|
-|> repayType|integer |還款類型，`1`: 用戶還款；`2`: 強制平倉還款；`3`: 自動還款；`4`: 逾期還款；`5`: 下架還款；`6`: 延期強平還款；`7`: 兌幣還款；`8`: 轉活期還款|
-|nextPageCursor |string |下一頁游標|
+|> repayStatus|integer |還款狀態：`0`: 其他；`1`: 成功；`2`: 處理中；`3`: 失敗。|
+|> repayTime|long |還款時間，Unix 毫秒時間戳。|
+|> repayType|integer |還款類型：`0`: 未知；`1`: 手動；`2`: 強平；`3`: 自動；`4`: 逾期；`5`: 強制；`6`: 延遲強平；`7`: 兌幣；`8`: 定期轉活期。|
+|nextPageCursor |string |最後返回的還款訂單 ID，用於分頁。精確查詢 repayId 或結果為空時返回空字串。|
 
 ### 請求示例
 
@@ -39,7 +44,7 @@ sidebar_position: 12
 <TabItem value="http" label="HTTP">
 
 ```http
-GET /v5/crypto-loan-fixed/repayment-history?repayId=1780 HTTP/1.1
+GET /v5/crypto-loan-fixed/repayment-history?repayId=1782&positionId=1 HTTP/1.1
 Host: api-testnet.bybit.com
 X-BAPI-SIGN: XXXXXXX
 X-BAPI-API-KEY: XXXXXXX
@@ -58,7 +63,8 @@ session = HTTP(
     api_secret="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
 )
 print(session.get_repayment_history_fixed_crypto_loan(
-    repayId="1780",
+    positionId="1",
+    repayId="1782",
 ))
 ```
 
@@ -86,12 +92,14 @@ print(session.get_repayment_history_fixed_crypto_loan(
                     {
                         "loanCurrency": "ETH",
                         "loanId": "568",
-                        "repayAmount": "0.1"
+                        "repayAmount": "0.1",
+                        "positionId": "1"
                     },
                     {
                         "loanCurrency": "ETH",
                         "loanId": "571",
-                        "repayAmount": "1.4"
+                        "repayAmount": "1.4",
+                        "positionId": "1"
                     }
                 ],
                 "loanCurrency": "ETH",
@@ -99,10 +107,11 @@ print(session.get_repayment_history_fixed_crypto_loan(
                 "repayId": "1782",
                 "repayStatus": 1,
                 "repayTime": 1752717174353,
-                "repayType": 1
+                "repayType": 1,
+                "positionId": "1"
             }
         ],
-        "nextPageCursor": "1674"
+        "nextPageCursor": ""
     },
     "retExtInfo": {},
     "time": 1752717183557

@@ -6,9 +6,9 @@ sidebar_label: 錯誤碼
 |響應碼 |描述 |
 |:----:|:-------------------------------|
 |400|Bad request. 請檢查您的請求方式是否為**GET** / **POST** (必需大寫)|
-|[401](../pilot-feature#v5接口支持經典帳戶)|無效請求. 1. 請檢查是否為正確的API密鑰; 2. 請檢查是否將鑒權參數放在了請求頭裡 |
+|401|無效請求. 1. 請檢查是否為正確的API密鑰; 2. 請檢查是否將鑒權參數放在了請求頭裡 |
 |403|Forbidden request. 可能原因: 1. 違反了IP請求速率; 2. 您的GET請求裡帶了空的json體; 3. 您的請求發送自美國IP|
-|[404](../pilot-feature#v5接口支持經典帳戶)|無法找到路由. 可能原因: 1. 請檢查您的路由; 2. 帳戶模式不支持請求的category值|
+|404|無法找到路由. 可能原因: 1. 請檢查您的路由; 2. 帳戶模式不支持請求的category值|
 |429|觸發系統層面的頻率保護, 請嘗試重試|
 
 ## WS下單通用錯誤碼
@@ -176,6 +176,8 @@ sidebar_label: 錯誤碼
 | 110135 | You currently hold a position in an Event Futures contract. Order placement and modification are not supported under Portfolio Margin (PM) mode. Please close the relevant positions before proceeding.|
 | 110136 | Event Futures are currently available for trading via OpenAPI to whitelisted accounts only. Your account does not have the required access at this time.|
 | 110137 | This Event Futures contract has entered the reduce-only window before settlement. New orders and order modifications are temporarily suspended.|
+| 110140 | Order can't be modify during the speedbump period|
+| 110141 | Order can't be cancel during the speedbump period|
 | 170346 |Settle coin is not a collateral coin, cannot trade settleCoin不是抵押品, 无法交易|
 | 170360 |symbol[XXXX] cannot trade 價差交易需要幣種打開抵押品|
 | 3100101 |xxx_coin does not exist|
@@ -562,6 +564,10 @@ sidebar_label: 錯誤碼
 |148047|The request collateral amount exceeds the maximum allowed. upper limit (初始限額: 每筆還款額度為 30 萬美元等值金額) |
 |148048|The collateral amount has exceeded the platform limit. Please transfer in other supported assets as collateral. 抵押品金額已超出平台上限，請轉入其他支援的資產作為抵押品。|
 |148049|kyc region is not supported kyc地區受限制|
+|148050|Maximum number of normal loan positions reached. 已達普通借貸倉位數量上限。|
+|148051|Creating an additional loan position is not available for this account. 此帳戶不支援建立額外借貸倉位。|
+|148052|Account site does not match request site. 帳戶站點與請求站點不匹配。|
+|148053|This collateral asset is already used in another loan position. 此抵押資產已用於另一個借貸倉位。|
 
 ## 質押借貸 (舊版)
 |Code |Description |
@@ -630,6 +636,11 @@ sidebar_label: 錯誤碼
 | 404011 |Insufficient inventory 庫存不足|
 | 409011 |VIP level limit VIP等級限制|
 | 500001 |Internal server error 系統錯誤|
+
+## 流動性
+|錯誤碼 |描述 |
+|:----:|:-------------------------------|
+| 180002 |Hourly data unconfirmed 小時資料尚未確認|
 
 ## 理財
 |Code |Description |
